@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Caja Chica - Academia</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 min-h-screen p-4 md:p-8">
+
+  <!-- LOGIN -->
+  <div id="login-view" class="max-w-md mx-auto bg-white p-6 rounded-2xl shadow-sm mt-12">
+    <h1 class="text-2xl font-bold text-slate-800">Caja Chica Academia</h1>
+    <p class="text-sm text-slate-500 mt-1 mb-6">Inicia sesión con tu correo y contraseña</p>
+
+    <form id="login-form" class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium text-slate-700">Correo</label>
+        <input id="login-email" type="email" required placeholder="usuario@academia.com"
+          class="mt-1 w-full p-2.5 border rounded-xl">
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700">Contraseña</label>
+        <input id="login-password" type="password" required placeholder="••••••••"
+          class="mt-1 w-full p-2.5 border rounded-xl">
+      </div>
+      <button type="submit"
+        class="w-full bg-slate-900 text-white py-2.5 rounded-xl font-semibold hover:bg-slate-800">
+        Entrar
+      </button>
+    </form>
+
+    <p id="login-error" class="text-sm text-red-600 mt-3 hidden"></p>
+  </div>
+
+  <!-- PANTALLA TRAS INICIAR SESIÓN -->
+  <div id="home-view" class="max-w-4xl mx-auto hidden">
+    <div class="bg-white p-5 rounded-2xl shadow-sm flex flex-wrap justify-between items-center gap-4">
+      <div>
+        <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Sesión activa</p>
+        <h2 id="perfil-titulo" class="text-xl font-bold text-slate-800">Cargando...</h2>
+        <p id="perfil-detalle" class="text-sm text-slate-500"></p>
+      </div>
+      <button id="logout-btn"
+        class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-sm font-medium">
+        Cerrar sesión
+      </button>
+    </div>
+
+    <div id="workspace" class="mt-6 bg-white p-6 rounded-2xl shadow-sm text-slate-600 text-sm">
+      Login listo. En el siguiente paso agregamos Apertura de Caja, Paquetes, Membresías, Productos, Descuentos, Gastos y Retiros.
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB9XlMrtOzNRr69jWGeQhoVvYKwuN9lScY",
+      authDomain: "caja-academia.firebaseapp.com",
+      projectId: "caja-academia",
+      storageBucket: "caja-academia.firebasestorage.app",
+      messagingSenderId: "187093763838",
+      appId: "1:187093763838:web:303a34612aad23e27a87af"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const loginView = document.getElementById("login-view");
+    const homeView = document.getElementById("home-view");
+    const loginForm = document.getElementById("login-form");
+    const loginError = document.getElementById("login-error");
+    const logoutBtn = document.getElementById("logout-btn");
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        loginView.classList.remove("hidden");
+        homeView.classList.add("hidden");
+        return;
+      }
+
+      const emailKey = user.email.toLowerCase();
+      const perfilSnap = await getDoc(doc(db, "usuarios", emailKey));
+
+      let rol = "cajero";
+      let caja = "Sin asignar";
+
+      if (perfilSnap.exists()) {
+        const data = perfilSnap.data();
+        rol = data.rol || "cajero";
+        caja = data.caja || "Sin asignar";
+      }
+
+      document.getElementById("perfil-titulo").textContent =
+        rol === "admin" ? "Administrador (Todas las cajas)" : `Caja: ${caja}`;
+      document.getElementById("perfil-detalle").textContent =
+        `${user.email} · Rol: ${rol}`;
+
+      loginView.classList.add("hidden");
+      homeView.classList.remove("hidden");
+    });
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      loginError.classList.add("hidden");
+      const email = document.getElementById("login-email").value.trim().toLowerCase();
+      const password = document.getElementById("login-password").value;
+
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+      } catch (err) {
+        loginError.textContent = "Correo o contraseña incorrectos.";
+        loginError.classList.remove("hidden");
+      }
+    });
+
+    logoutBtn.addEventListener("click", () => signOut(auth));
+  </script>
+</body>
+</html>
