@@ -301,17 +301,6 @@
           </tbody>
         </table>
       </div>
-
-      <div id="cierre-estado-fecha" class="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border">
-        Estado del cierre de la fecha: sin consultar.
-      </div>
-
-      <div class="space-y-2">
-        <h5 class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Cierres registrados en esta caja</h5>
-        <div id="cierres-historial-lista" class="divide-y border rounded-xl bg-white text-xs text-slate-600">
-          <p class="p-3 text-slate-400">Cargando historial...</p>
-        </div>
-      </div>
     </div>
   </div>
 
@@ -584,4 +573,376 @@
 
       if (!esCobro) {
         movMetodo.value = "efectivo";
-        movDescuento.value = 0
+        movDescuento.value = 0;
+        itemSeleccionado = null;
+        sugerenciasBox.classList.add("hidden");
+      }
+      recalcularMontoFinal();
+    }
+
+    function mostrarSugerencias() {
+      if (movTipo.value !== "cobro") {
+        sugerenciasBox.classList.add("hidden");
+        return;
+      }
+
+      const cat = movCategoria.value;
+      const consulta = normalizarTexto(movConcepto.value);
+
+      const filtrados = catalogo.filter((item) => {
+        if (cat === "Otros") return true;
+        return item.categoria === cat && (!consulta || normalizarTexto(item.nombre).includes(consulta));
+      });
+
+      if (filtrados.length === 0) {
+        sugerenciasBox.classList.add("hidden");
+        return;
+      }
+
+      sugerenciasBox.innerHTML = "";
+      filtrados.slice(0, 10).forEach((item) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "w-full text-left px-3 py-2 text-sm hover:bg-slate-50 flex justify-between items-center";
+        const etiquetaPrecio = item.porHora ? `$${item.precio}/hr` : `$${item.precio}`;
+        btn.innerHTML = `<span class="font-medium text-slate-800">${item.nombre}</span><span class="text-xs text-slate-500">${etiquetaPrecio}</span>`;
+        btn.addEventListener("click", () => {
+          itemSeleccionado = item;
+          movConcepto.value = item.nombre;
+          sugerenciasBox.classList.add("hidden");
+          calcularCostoBasePorItem();
+        });
+        sugerenciasBox.appendChild(btn);
+      });
+
+      sugerenciasBox.classList.remove("hidden");
+    }
+
+    async function cargarSaldoCaja(nombreCaja) {
+      cajaActiva = nombreCaja;
+      document.getElementById("caja-activa-nombre").textContent = nombreCaja;
+
+      const q = query(collection(db, "movimientos"), where("caja", "==", nombreCaja));
+      const snap = await getDocs(q);
+
+      let efectivo = 0;
+      let tarjeta = 0;
+
+      snap.forEach((docSnap) => {
+        const m = docSnap.data();
+        const monto = Number(m.monto) || 0;
+        const metodo = m.metodoPago || "efectivo";
+
+        if (m.tipo === "apertura") {
+          efectivo += monto;
+        } else if (m.tipo === "cobro") {
+          if (metodo === "tarjeta") tarjeta += monto;
+          else efectivo += monto;
+        } else if (m.tipo === "gasto" || m.tipo === "retiro") {
+          if (metodo === "tarjeta") tarjeta -= monto;
+          else efectivo -= monto;
+        }
+      });
+
+      saldoEfectivoActual = efectivo;
+      saldoTarjetaActual = tarjeta;
+      document.getElementById("saldo-total").textContent = formatoMXN(efectivo + tarjeta);
+      document.getElementById("saldo-efectivo").textContent = formatoMXN(efectivo);
+      document.getElementById("saldo-tarjeta").textContent = formatoMXN(tarjeta);
+      document.getElementById("saldo-previo-texto").textContent = formatoMXN(efectivo);
+    }
+
+    async function consultarDesgloseFecha(fechaISO) {
+      if (!fechaISO) return;
+      cierreMsg.classList.add("hidden");
+      actualizarBotonRegistrarCierre();
+
+      const q = query(
+        collection(db, "movimientos"),
+        where("caja", "==", cajaActiva),
+        where("fecha", "==", fechaISO)
+      );
+      const snap = await getDocs(q);
+
+      let cobrosEf = 0;
+      let cobrosTj = 0;
+      let salidas = 0;
+      const filas = [];
+
+      snap.forEach((docSnap) => {
+        const m = docSnap.data();
+        const monto = Number(m.monto) || 0;
+        const metodo = m.metodoPago || "efectivo";
+
+        if (m.tipo === "cobro") {
+          if (metodo === "tarjeta") cobrosTj += monto;
+          else cobrosEf += monto;
+        } else if (m.tipo === "gasto" || m.tipo === "retiro") {
+          salidas += monto;
+        }
+
+        filas.push(m);
+      });
+
+      const totalCobros = cobrosEf + cobrosTj;
+      ultimoResumenFecha = {
+        caja: cajaActiva,
+        fecha: fechaISO,
+        cobrosEfectivo: cobrosEf,
+        cobrosTarjeta: cobrosTj,
+        totalCobros,
+        gastosRetiros: salidas
+      };
+
+      document.getElementById("cierre-cobros-ef").textContent = formatoMXN(cobrosEf);
+      document.getElementById("cierre-cobros-tj").textContent = formatoMXN(cobrosTj);
+      document.getElementById("cierre-cobros-total").textContent = formatoMXN(totalCobros);
+      document.getElementById("cierre-salidas").textContent = formatoMXN(salidas);
+
+      if (filas.length === 0) {
+        cierreTablaBody.innerHTML = `
+          <tr>
+            <td colspan="5" class="py-4 px-3 text-center text-xs text-slate-400">
+              No hay movimientos registrados para ${cajaActiva} el ${fechaISO}.
+            </td>
+          </tr>`;
+        return;
+      }
+
+      cierreTablaBody.innerHTML = "";
+      filas.forEach((m) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="py-2 px-3 capitalize font-medium">${m.tipo || "-"}</td>
+          <td class="py-2 px-3">${m.categoria || "-"}</td>
+          <td class="py-2 px-3">${m.concepto || "-"}</td>
+          <td class="py-2 px-3 capitalize">${m.metodoPago || "-"}</td>
+          <td class="py-2 px-3 text-right font-semibold">${formatoMXN(m.monto)}</td>
+        `;
+        cierreTablaBody.appendChild(tr);
+      });
+    }
+
+    actualizarVisibilidadCampos();
+    actualizarBotonRegistrarCierre();
+
+    cierreFechaInput.addEventListener("change", () => {
+      actualizarBotonRegistrarCierre();
+      consultarDesgloseFecha(cierreFechaInput.value);
+    });
+
+    btnConsultarFecha.addEventListener("click", () => {
+      consultarDesgloseFecha(cierreFechaInput.value);
+    });
+
+    btnRegistrarCierre.addEventListener("click", async () => {
+      if (!usuarioActual) return;
+      const hoy = fechaHoyISO();
+      if (cierreFechaInput.value !== hoy) return;
+
+      await consultarDesgloseFecha(hoy);
+      if (!ultimoResumenFecha) return;
+
+      await addDoc(collection(db, "cierres"), {
+        ...ultimoResumenFecha,
+        saldoEfectivoActual,
+        saldoTarjetaActual,
+        saldoTotalActual: saldoEfectivoActual + saldoTarjetaActual,
+        usuario: usuarioActual.email,
+        creadoEn: serverTimestamp()
+      });
+
+      cierreMsg.textContent = `Cierre de hoy (${hoy}) registrado para ${cajaActiva}. Puedes seguir operando con normalidad.`;
+      cierreMsg.classList.remove("hidden");
+    });
+
+    movTipo.addEventListener("change", actualizarVisibilidadCampos);
+    movCategoria.addEventListener("change", () => {
+      itemSeleccionado = null;
+      actualizarVisibilidadCampos();
+      mostrarSugerencias();
+    });
+    movConcepto.addEventListener("input", () => {
+      itemSeleccionado = null;
+      mostrarSugerencias();
+    });
+    movConcepto.addEventListener("focus", mostrarSugerencias);
+    movHoras.addEventListener("change", calcularCostoBasePorItem);
+    movBase.addEventListener("input", recalcularMontoFinal);
+    movDescuento.addEventListener("input", recalcularMontoFinal);
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest("#mov-concepto") && !e.target.closest("#sugerencias-box")) {
+        sugerenciasBox.classList.add("hidden");
+      }
+    });
+
+    movForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!usuarioActual) return;
+
+      const tipo = movTipo.value;
+      const categoria = tipo === "cobro" ? movCategoria.value : "Operación";
+      const concepto = movConcepto.value.trim();
+      const horas = tipo === "cobro" && categoria === "Renta de Salón" ? Number(movHoras.value) || 1 : null;
+      const precioBase = Math.max(0, Number(movBase.value) || 0);
+      const descuento = tipo === "cobro" ? Math.max(0, Number(movDescuento.value) || 0) : 0;
+      const monto = Math.max(0, precioBase - descuento);
+      const metodoPago = tipo === "cobro" ? movMetodo.value : "efectivo";
+
+      await addDoc(collection(db, "movimientos"), {
+        caja: cajaActiva,
+        tipo,
+        categoria,
+        concepto,
+        horas,
+        metodoPago,
+        precioBase,
+        descuento,
+        monto,
+        fecha: fechaHoyISO(),
+        usuario: usuarioActual.email,
+        creadoEn: serverTimestamp()
+      });
+
+      itemSeleccionado = null;
+      movConcepto.value = "";
+      movBase.value = "";
+      movDescuento.value = 0;
+      movHoras.value = "1";
+      recalcularMontoFinal();
+
+      movMsg.textContent = "Movimiento guardado.";
+      movMsg.classList.remove("hidden");
+
+      await cargarSaldoCaja(cajaActiva);
+      if (cierreFechaInput.value === fechaHoyISO()) {
+        await consultarDesgloseFecha(fechaHoyISO());
+      }
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        usuarioActual = null;
+        loginView.classList.remove("hidden");
+        homeView.classList.add("hidden");
+        return;
+      }
+
+      try {
+        const emailKey = user.email.toLowerCase();
+        const perfilSnap = await getDoc(doc(db, "usuarios", emailKey));
+
+        let rol = "cajero";
+        let caja = "Roma Matutino";
+
+        if (perfilSnap.exists()) {
+          const data = perfilSnap.data();
+          rol = data.rol || "cajero";
+          caja = data.caja || "Roma Matutino";
+        }
+
+        usuarioActual = { email: user.email, rol, caja };
+
+        document.getElementById("perfil-titulo").textContent =
+          rol === "admin" ? "Administrador (Todas las cajas)" : `Caja: ${caja}`;
+        document.getElementById("perfil-detalle").textContent =
+          `${user.email} · Rol: ${rol}`;
+
+        await cargarCatalogoFirestore();
+
+        if (rol === "admin") {
+          adminCajaSelect.classList.remove("hidden");
+          adminPreciosPanel.classList.remove("hidden");
+          await cargarSaldoCaja(adminCajaSelect.value);
+        } else {
+          adminCajaSelect.classList.add("hidden");
+          adminPreciosPanel.classList.add("hidden");
+          await cargarSaldoCaja(caja);
+        }
+
+        cierreFechaInput.value = fechaHoyISO();
+        actualizarBotonRegistrarCierre();
+        await consultarDesgloseFecha(cierreFechaInput.value);
+
+        loginView.classList.add("hidden");
+        homeView.classList.remove("hidden");
+      } catch (err) {
+        console.error("Error al cargar datos de sesión:", err);
+        loginError.textContent = `Sesión iniciada, pero hubo un error al cargar datos: ${err.code || err.message}`;
+        loginError.classList.remove("hidden");
+        loginView.classList.remove("hidden");
+        homeView.classList.add("hidden");
+      }
+    });
+
+    adminCajaSelect.addEventListener("change", async (e) => {
+      await cargarSaldoCaja(e.target.value);
+      await consultarDesgloseFecha(cierreFechaInput.value);
+    });
+
+    btnAbrirApertura.addEventListener("click", () => {
+      aperturaMsg.classList.add("hidden");
+      aperturaPanel.classList.remove("hidden");
+    });
+
+    btnCerrarApertura.addEventListener("click", () => {
+      aperturaPanel.classList.add("hidden");
+    });
+
+    btnUsarSaldoPrevio.addEventListener("click", () => {
+      document.getElementById("apertura-monto").value = saldoEfectivoActual.toFixed(2);
+    });
+
+    aperturaForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!usuarioActual) return;
+
+      const monto = Number(document.getElementById("apertura-monto").value);
+      const nota = document.getElementById("apertura-nota").value.trim();
+
+      await addDoc(collection(db, "movimientos"), {
+        caja: cajaActiva,
+        tipo: "apertura",
+        categoria: "Apertura",
+        concepto: nota || "Apertura / Saldo inicial",
+        metodoPago: "efectivo",
+        horas: null,
+        precioBase: monto,
+        descuento: 0,
+        monto,
+        fecha: fechaHoyISO(),
+        usuario: usuarioActual.email,
+        creadoEn: serverTimestamp()
+      });
+
+      document.getElementById("apertura-monto").value = "";
+      document.getElementById("apertura-nota").value = "";
+      aperturaMsg.textContent = "Apertura guardada correctamente.";
+      aperturaMsg.classList.remove("hidden");
+
+      await cargarSaldoCaja(cajaActiva);
+      if (cierreFechaInput.value === fechaHoyISO()) {
+        await consultarDesgloseFecha(fechaHoyISO());
+      }
+    });
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      loginError.classList.add("hidden");
+      const email = document.getElementById("login-email").value.trim().toLowerCase();
+      const password = document.getElementById("login-password").value;
+
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+      } catch (err) {
+        console.error("Error de login:", err);
+        loginError.textContent = `No se pudo iniciar sesión (${err.code || err.message || "verifica correo y contraseña"}).`;
+        loginError.classList.remove("hidden");
+      }
+    });
+
+    logoutBtn.addEventListener("click", () => signOut(auth));
+  </script>
+</body>
+</html>
