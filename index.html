@@ -367,4 +367,221 @@
       // Privadas
       { id: "priv-1", categoria: "Privadas", nombre: "Privada 1 Clase", precio: 750, porHora: false },
       { id: "priv-5", categoria: "Privadas", nombre: "Privada 5 Clases", precio: 3550, porHora: false },
-      { id: "priv-10", categoria: "Privadas", nombre: "Privada 10 Clases", precio: 6600, porHora:
+      { id: "priv-10", categoria: "Privadas", nombre: "Privada 10 Clases", precio: 6600, porHora: false },
+      { id: "priv-15", categoria: "Privadas", nombre: "Privada 15 Clases", precio: 9525, porHora: false },
+      { id: "priv-20", categoria: "Privadas", nombre: "Privada 20 Clases", precio: 11990, porHora: false },
+
+      // Bebidas
+      { id: "beb-agua-1l", categoria: "Bebidas", nombre: "Agua 1L", precio: 20, porHora: false },
+      { id: "beb-agua-min", categoria: "Bebidas", nombre: "Agua Mineral 600 ml", precio: 25, porHora: false },
+      { id: "beb-jumex", categoria: "Bebidas", nombre: "Jugo Jumex 125 ml", precio: 10, porHora: false },
+      { id: "beb-coco", categoria: "Bebidas", nombre: "Agua de Coco", precio: 25, porHora: false },
+      { id: "beb-electrolit", categoria: "Bebidas", nombre: "Electrolit", precio: 30, porHora: false },
+      { id: "beb-gatorade", categoria: "Bebidas", nombre: "Gatorade", precio: 20, porHora: false },
+      { id: "beb-cafe", categoria: "Bebidas", nombre: "Café Americano", precio: 30, porHora: false },
+
+      // Snacks
+      { id: "snk-higo", categoria: "Snacks", nombre: "Barra de Higo", precio: 15, porHora: false },
+      { id: "snk-amaranto", categoria: "Snacks", nombre: "Snack Amaranto", precio: 10, porHora: false },
+      { id: "snk-galletas", categoria: "Snacks", nombre: "Galletas Masa Madre", precio: 25, porHora: false },
+
+      // Uniformes kids
+      { id: "uni-kit", categoria: "Uniformes kids", nombre: "Kit Comp", precio: 1250, porHora: false },
+      { id: "uni-zapatillas", categoria: "Uniformes kids", nombre: "Zapatillas Kids", precio: 480, porHora: false },
+      { id: "uni-leotardo", categoria: "Uniformes kids", nombre: "Leotardo Kids", precio: 750, porHora: false },
+
+      // Retail
+      { id: "ret-zap-adu", categoria: "Retail", nombre: "Zapatillas Adulto", precio: 600, porHora: false },
+      { id: "ret-gorras", categoria: "Retail", nombre: "Gorras", precio: 200, porHora: false },
+      { id: "ret-hoodies", categoria: "Retail", nombre: "Hoodies", precio: 700, porHora: false },
+      { id: "ret-tote", categoria: "Retail", nombre: "Tote Bag", precio: 200, porHora: false },
+      { id: "ret-leo", categoria: "Retail", nombre: "Leotardo", precio: 650, porHora: false },
+      { id: "ret-leo-falda", categoria: "Retail", nombre: "Leotardo + Falda", precio: 850, porHora: false },
+      { id: "ret-falda", categoria: "Retail", nombre: "Falda", precio: 300, porHora: false },
+      { id: "ret-playera", categoria: "Retail", nombre: "Playera", precio: 400, porHora: false },
+      { id: "ret-botas", categoria: "Retail", nombre: "Botas", precio: 400, porHora: false },
+      { id: "ret-mallas", categoria: "Retail", nombre: "Mallas", precio: 200, porHora: false },
+      { id: "ret-boletos", categoria: "Retail", nombre: "Boletos", precio: 220, porHora: false },
+      { id: "ret-termo-g", categoria: "Retail", nombre: "Termo Grande", precio: 450, porHora: false },
+      { id: "ret-termo-c", categoria: "Retail", nombre: "Termo Chico", precio: 350, porHora: false },
+
+      // Renta de Salón
+      { id: "sal-chico", categoria: "Renta de Salón", nombre: "Salón Chico", precio: 500, porHora: true },
+      { id: "sal-grande", categoria: "Renta de Salón", nombre: "Salón Grande", precio: 1000, porHora: true },
+
+      // Navidad
+      { id: "nav-cascanueces", categoria: "Navidad", nombre: "Cascanueces", precio: 490, porHora: false },
+      { id: "nav-rey-raton", categoria: "Navidad", nombre: "Rey Ratón", precio: 490, porHora: false },
+      { id: "nav-hadas", categoria: "Navidad", nombre: "Hadas", precio: 490, porHora: false }
+    ];
+
+    let catalogo = [...catalogoInicial];
+    let itemSeleccionado = null;
+    let usuarioActual = null;
+    let cajaActiva = "Roma Matutino";
+    let saldoEfectivoActual = 0;
+    let saldoTarjetaActual = 0;
+    let ultimoResumenFecha = null;
+
+    const loginView = document.getElementById("login-view");
+    const homeView = document.getElementById("home-view");
+    const loginForm = document.getElementById("login-form");
+    const loginError = document.getElementById("login-error");
+    const logoutBtn = document.getElementById("logout-btn");
+    const adminCajaSelect = document.getElementById("admin-caja-select");
+
+    const aperturaPanel = document.getElementById("apertura-panel");
+    const btnAbrirApertura = document.getElementById("btn-abrir-apertura");
+    const btnCerrarApertura = document.getElementById("btn-cerrar-apertura");
+    const btnUsarSaldoPrevio = document.getElementById("btn-usar-saldo-previo");
+    const aperturaForm = document.getElementById("apertura-form");
+    const aperturaMsg = document.getElementById("apertura-msg");
+
+    const adminPreciosPanel = document.getElementById("admin-precios-panel");
+    const adminItemSelect = document.getElementById("admin-item-select");
+    const adminNuevoPrecio = document.getElementById("admin-nuevo-precio");
+    const adminPrecioForm = document.getElementById("admin-precio-form");
+    const adminPrecioMsg = document.getElementById("admin-precio-msg");
+
+    const movForm = document.getElementById("movimiento-form");
+    const movTipo = document.getElementById("mov-tipo");
+    const movCategoria = document.getElementById("mov-categoria");
+    const movMetodo = document.getElementById("mov-metodo");
+    const movConcepto = document.getElementById("mov-concepto");
+    const sugerenciasBox = document.getElementById("sugerencias-box");
+    const movHoras = document.getElementById("mov-horas");
+    const movBase = document.getElementById("mov-base");
+    const movDescuento = document.getElementById("mov-descuento");
+    const movFinal = document.getElementById("mov-final");
+    const movMsg = document.getElementById("mov-msg");
+
+    const campoCategoria = document.getElementById("campo-categoria");
+    const campoMetodo = document.getElementById("campo-metodo");
+    const campoHoras = document.getElementById("campo-horas");
+    const campoDescuento = document.getElementById("campo-descuento");
+
+    const cierreFechaInput = document.getElementById("cierre-fecha");
+    const btnConsultarFecha = document.getElementById("btn-consultar-fecha");
+    const btnRegistrarCierre = document.getElementById("btn-registrar-cierre");
+    const cierreMsg = document.getElementById("cierre-msg");
+    const cierreTablaBody = document.getElementById("cierre-tabla-body");
+
+    const formatoMXN = (num) =>
+      new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" }).format(Number(num) || 0);
+
+    function normalizarTexto(txt) {
+      return (txt || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .trim();
+    }
+
+    function fechaHoyISO() {
+      const hoy = new Date();
+      const y = hoy.getFullYear();
+      const m = String(hoy.getMonth() + 1).padStart(2, "0");
+      const d = String(hoy.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    cierreFechaInput.value = fechaHoyISO();
+
+    function actualizarBotonRegistrarCierre() {
+      const esHoy = cierreFechaInput.value === fechaHoyISO();
+      btnRegistrarCierre.disabled = !esHoy;
+      btnRegistrarCierre.classList.toggle("opacity-40", !esHoy);
+      btnRegistrarCierre.classList.toggle("cursor-not-allowed", !esHoy);
+    }
+
+    async function cargarCatalogoFirestore() {
+      const snap = await getDocs(collection(db, "catalogo"));
+      const existentes = new Map();
+      snap.forEach((d) => existentes.set(d.id, d.data()));
+
+      for (const item of catalogoInicial) {
+        if (!existentes.has(item.id)) {
+          await setDoc(doc(db, "catalogo", item.id), item);
+        } else {
+          const actual = existentes.get(item.id);
+          await setDoc(
+            doc(db, "catalogo", item.id),
+            {
+              categoria: item.categoria,
+              nombre: item.nombre,
+              porHora: item.porHora,
+              precio: actual.precio ?? item.precio
+            },
+            { merge: true }
+          );
+        }
+      }
+
+      const actualSnap = await getDocs(collection(db, "catalogo"));
+      const cargados = [];
+      actualSnap.forEach((d) => cargados.push({ id: d.id, ...d.data() }));
+      catalogo = cargados;
+      poblarSelectorAdminCatalogo();
+    }
+
+    function poblarSelectorAdminCatalogo() {
+      adminItemSelect.innerHTML = "";
+      catalogo.forEach((item) => {
+        const opt = document.createElement("option");
+        opt.value = item.id;
+        opt.textContent = `${item.categoria} · ${item.nombre} ($${item.precio})`;
+        adminItemSelect.appendChild(opt);
+      });
+      const primero = catalogo[0];
+      if (primero) adminNuevoPrecio.value = primero.precio;
+    }
+
+    adminItemSelect.addEventListener("change", () => {
+      const found = catalogo.find((i) => i.id === adminItemSelect.value);
+      if (found) adminNuevoPrecio.value = found.precio;
+    });
+
+    adminPrecioForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!usuarioActual || usuarioActual.rol !== "admin") return;
+
+      const id = adminItemSelect.value;
+      const nuevoPrecio = Math.max(0, Number(adminNuevoPrecio.value) || 0);
+      const item = catalogo.find((i) => i.id === id);
+      if (!item) return;
+
+      await setDoc(doc(db, "catalogo", id), { ...item, precio: nuevoPrecio });
+      item.precio = nuevoPrecio;
+      poblarSelectorAdminCatalogo();
+      adminItemSelect.value = id;
+
+      adminPrecioMsg.textContent = `Precio actualizado: ${item.nombre} ahora cuesta $${nuevoPrecio}.`;
+      adminPrecioMsg.classList.remove("hidden");
+    });
+
+    function calcularCostoBasePorItem() {
+      if (!itemSeleccionado) return;
+      const horas = Number(movHoras.value) || 1;
+      const base = itemSeleccionado.porHora ? itemSeleccionado.precio * horas : itemSeleccionado.precio;
+      movBase.value = Number(base).toFixed(2);
+      recalcularMontoFinal();
+    }
+
+    function recalcularMontoFinal() {
+      const base = Math.max(0, Number(movBase.value) || 0);
+      const desc = movTipo.value === "cobro" ? Math.max(0, Number(movDescuento.value) || 0) : 0;
+      movFinal.value = Math.max(0, base - desc).toFixed(2);
+    }
+
+    function actualizarVisibilidadCampos() {
+      const esCobro = movTipo.value === "cobro";
+      campoCategoria.classList.toggle("hidden", !esCobro);
+      campoMetodo.classList.toggle("hidden", !esCobro);
+      campoDescuento.classList.toggle("hidden", !esCobro);
+
+      const esSalon = esCobro && movCategoria.value === "Renta de Salón";
+      campoHoras.classList.toggle("hidden", !esSalon);
+
+      if (!esCobro) {
+        movMetodo.value = "efectivo";
+        movDescuento.value = 0
