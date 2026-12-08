@@ -122,6 +122,31 @@
       <p id="apertura-msg" class="text-xs text-emerald-700 mt-2 hidden"></p>
     </div>
 
+    <!-- PANEL ADMIN: EDITAR PRECIOS DEL CATÁLOGO -->
+    <div id="admin-precios-panel" class="hidden bg-white p-6 rounded-2xl shadow-sm border border-amber-200 space-y-4">
+      <div>
+        <h4 class="font-bold text-slate-800">Administrar precios del catálogo</h4>
+        <p class="text-xs text-slate-500">Solo el administrador puede actualizar precios (por ejemplo, al cambiar tarifas de temporada).</p>
+      </div>
+
+      <form id="admin-precio-form" class="flex flex-wrap gap-3 items-end">
+        <div class="flex-[2] min-w-[220px]">
+          <label class="block text-xs font-medium text-slate-600 mb-1">Concepto del catálogo</label>
+          <select id="admin-item-select" class="w-full p-2.5 border rounded-xl bg-white text-sm"></select>
+        </div>
+        <div class="flex-1 min-w-[150px]">
+          <label class="block text-xs font-medium text-slate-600 mb-1">Nuevo precio regular ($)</label>
+          <input id="admin-nuevo-precio" type="number" step="0.01" min="0" required
+            class="w-full p-2.5 border rounded-xl text-sm">
+        </div>
+        <button type="submit"
+          class="bg-amber-600 hover:bg-amber-700 text-white px-5 py-2.5 rounded-xl text-sm font-semibold">
+          Actualizar precio
+        </button>
+      </form>
+      <p id="admin-precio-msg" class="text-xs text-amber-800 hidden"></p>
+    </div>
+
     <!-- REGISTRO DE COBROS, GASTOS Y RETIROS -->
     <div class="bg-white p-6 rounded-2xl shadow-sm space-y-4">
       <h4 class="font-bold text-slate-800 text-lg">Registrar movimiento (Cobro / Gasto / Retiro)</h4>
@@ -140,8 +165,8 @@
           <div id="campo-categoria">
             <label class="block text-xs font-medium text-slate-600 mb-1">Categoría</label>
             <select id="mov-categoria" class="w-full p-2.5 border rounded-xl bg-white">
-              <option value="Paquetes">Paquetes</option>
               <option value="Membresías">Membresías</option>
+              <option value="Paquetes">Paquetes</option>
               <option value="Bebidas">Bebidas</option>
               <option value="Snacks">Snacks</option>
               <option value="Uniformes kids">Uniformes kids</option>
@@ -163,15 +188,16 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-start">
           <div class="sm:col-span-5 relative">
-            <label class="block text-xs font-medium text-slate-600 mb-1">Concepto (escribe para buscar en la categoría)</label>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Concepto (escribe para buscar sugerencias)</label>
             <input id="mov-concepto" type="text" required autocomplete="off"
-              placeholder="Ej. cuatro, privadas, agua, salon..."
+              placeholder="Ej. cuatro, privada 10, agua, salon..."
               class="w-full p-2.5 border rounded-xl">
             <div id="sugerencias-box"
-              class="hidden mt-1 bg-white border rounded-xl shadow-md max-h-48 overflow-y-auto divide-y"></div>
+              class="hidden mt-1 bg-white border border-slate-200 rounded-xl shadow-md divide-y max-h-48 overflow-y-auto">
+            </div>
           </div>
 
-          <div id="campo-horas" class="hidden sm:col-span-2">
+          <div id="campo-horas" class="sm:col-span-2 hidden">
             <label class="block text-xs font-medium text-slate-600 mb-1">Horas</label>
             <select id="mov-horas" class="w-full p-2.5 border rounded-xl bg-white">
               <option value="1">1 hora</option>
@@ -183,19 +209,19 @@
             </select>
           </div>
 
-          <div id="col-base" class="sm:col-span-3">
+          <div id="campo-base" class="sm:col-span-2">
             <label class="block text-xs font-medium text-slate-600 mb-1">Costo base ($)</label>
             <input id="mov-base" type="number" step="0.01" min="0" required placeholder="0.00"
               class="w-full p-2.5 border rounded-xl">
           </div>
 
-          <div id="campo-descuento" class="sm:col-span-2">
-            <label class="block text-xs font-medium text-slate-600 mb-1">Descuento ($)</label>
+          <div id="campo-descuento" class="sm:col-span-1">
+            <label class="block text-xs font-medium text-slate-600 mb-1">Desc. ($)</label>
             <input id="mov-descuento" type="number" step="0.01" min="0" value="0"
               class="w-full p-2.5 border rounded-xl">
           </div>
 
-          <div id="col-final" class="sm:col-span-2">
+          <div class="sm:col-span-2">
             <label class="block text-xs font-medium text-slate-600 mb-1">Monto final ($)</label>
             <input id="mov-final" type="number" step="0.01" min="0" readonly
               class="w-full p-2.5 border rounded-xl bg-slate-50 font-bold text-slate-900">
@@ -212,35 +238,8 @@
       </form>
     </div>
 
-    <!-- PANEL ADMIN: EDITAR PRECIOS DEL CATÁLOGO -->
-    <div id="admin-precios-panel" class="hidden bg-white p-6 rounded-2xl shadow-sm border border-amber-200 space-y-4">
-      <div class="flex flex-wrap justify-between items-center gap-2">
-        <div>
-          <h4 class="font-bold text-slate-800">Administrar precios del catálogo</h4>
-          <p class="text-xs text-slate-500">Solo el administrador puede modificar tarifas (por ejemplo, cambios de temporada).</p>
-        </div>
-      </div>
-
-      <form id="admin-precio-form" class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
-        <div class="sm:col-span-2">
-          <label class="block text-xs font-medium text-slate-600 mb-1">Selecciona un concepto</label>
-          <select id="admin-item-select" class="w-full p-2.5 border rounded-xl bg-white"></select>
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Nuevo precio ($)</label>
-          <input id="admin-nuevo-precio" type="number" step="0.01" min="0" required placeholder="0.00"
-            class="w-full p-2.5 border rounded-xl">
-        </div>
-        <button type="submit"
-          class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold">
-          Actualizar precio
-        </button>
-      </form>
-      <p id="admin-precio-msg" class="text-xs text-emerald-700 hidden"></p>
-    </div>
-
     <div class="bg-white p-5 rounded-2xl shadow-sm text-xs text-slate-500">
-      Siguiente paso (Parte B): agregar <strong>Cierre de caja</strong> (desglose de cobros por efectivo y tarjeta) y <strong>Consulta de otros días</strong>.
+      Siguiente paso: agregar <strong>Cierre de caja</strong> (desglose de cobros por efectivo y tarjeta) y <strong>Consulta de otros días</strong>.
     </div>
   </div>
 
@@ -257,7 +256,6 @@
       doc,
       getDoc,
       setDoc,
-      updateDoc,
       collection,
       addDoc,
       query,
@@ -279,71 +277,72 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
+    // Catálogo inicial completo
     const catalogoInicial = [
-      // Paquetes y clases privadas
-      { id: "paq-4-clases", categoria: "Paquetes", nombre: "4 Clases", precio: 1190, porHora: false, editableEnCaja: false },
-      { id: "paq-5-clases", categoria: "Paquetes", nombre: "Paquete de 5 clases", precio: 1475, porHora: false, editableEnCaja: false },
-      { id: "paq-8-clases", categoria: "Paquetes", nombre: "8 clases", precio: 1790, porHora: false, editableEnCaja: false },
-      { id: "paq-10-clases", categoria: "Paquetes", nombre: "Paquete 10", precio: 2499, porHora: false, editableEnCaja: false },
-      { id: "paq-15-clases", categoria: "Paquetes", nombre: "Paquete de 15", precio: 2990, porHora: false, editableEnCaja: false },
-      { id: "priv-1-clase", categoria: "Paquetes", nombre: "Privada 1 clase", precio: 750, porHora: false, editableEnCaja: false },
-      { id: "priv-5-clases", categoria: "Paquetes", nombre: "Privadas 5 clases", precio: 3550, porHora: false, editableEnCaja: false },
-      { id: "priv-10-clases", categoria: "Paquetes", nombre: "Privadas 10 clases", precio: 6600, porHora: false, editableEnCaja: false },
-      { id: "priv-15-clases", categoria: "Paquetes", nombre: "Privadas 15 clases", precio: 9525, porHora: false, editableEnCaja: false },
-      { id: "priv-20-clases", categoria: "Paquetes", nombre: "Privadas 20 clases", precio: 11990, porHora: false, editableEnCaja: false },
+      // Membresías + Congelación + Multa
+      { id: "mem-4", categoria: "Membresías", nombre: "4 Clases", precio: 1190, porHora: false },
+      { id: "mem-8", categoria: "Membresías", nombre: "8 Clases", precio: 1790, porHora: false },
+      { id: "mem-ilim-mat", categoria: "Membresías", nombre: "Ilimitada Matutino", precio: 2090, porHora: false },
+      { id: "mem-ilim", categoria: "Membresías", nombre: "Ilimitada", precio: 2699, porHora: false },
+      { id: "mem-ilim-dual", categoria: "Membresías", nombre: "Ilimitada Dual", precio: 2799, porHora: false },
+      { id: "mem-congelacion", categoria: "Membresías", nombre: "Congelación de Membresía", precio: 250, porHora: false },
+      { id: "mem-multa", categoria: "Membresías", nombre: "Late Cancel - No show", precio: 100, porHora: false },
 
-      // Membresías + Congelación + Multas
-      { id: "mem-ilim-mat", categoria: "Membresías", nombre: "Ilimitada Matutino", precio: 2090, porHora: false, editableEnCaja: false },
-      { id: "mem-ilim", categoria: "Membresías", nombre: "Ilimitada", precio: 2699, porHora: false, editableEnCaja: false },
-      { id: "mem-ilim-dual", categoria: "Membresías", nombre: "Ilimitada dual", precio: 2799, porHora: false, editableEnCaja: false },
-      { id: "mem-congelacion", categoria: "Membresías", nombre: "Congelación de Membresía", precio: 250, porHora: false, editableEnCaja: false },
-      { id: "mem-multa", categoria: "Membresías", nombre: "Late Cancel - No show", precio: 100, porHora: false, editableEnCaja: false },
+      // Paquetes regulares y privadas
+      { id: "paq-5", categoria: "Paquetes", nombre: "Paquete 5 Clases", precio: 1475, porHora: false },
+      { id: "paq-10", categoria: "Paquetes", nombre: "Paquete 10 Clases", precio: 2499, porHora: false },
+      { id: "paq-15", categoria: "Paquetes", nombre: "Paquete 15 Clases", precio: 2990, porHora: false },
+      { id: "priv-1", categoria: "Paquetes", nombre: "Privada 1 Clase", precio: 750, porHora: false },
+      { id: "priv-5", categoria: "Paquetes", nombre: "Privada 5 Clases", precio: 3550, porHora: false },
+      { id: "priv-10", categoria: "Paquetes", nombre: "Privada 10 Clases", precio: 6600, porHora: false },
+      { id: "priv-15", categoria: "Paquetes", nombre: "Privada 15 Clases", precio: 9525, porHora: false },
+      { id: "priv-20", categoria: "Paquetes", nombre: "Privada 20 Clases", precio: 11990, porHora: false },
 
       // Bebidas
-      { id: "beb-agua-1l", categoria: "Bebidas", nombre: "Agua 1L", precio: 20, porHora: false, editableEnCaja: false },
-      { id: "beb-agua-min", categoria: "Bebidas", nombre: "Agua Mineral 600 ml", precio: 25, porHora: false, editableEnCaja: false },
-      { id: "beb-jumex", categoria: "Bebidas", nombre: "Jugo Jumex 125 ml", precio: 10, porHora: false, editableEnCaja: false },
-      { id: "beb-coco", categoria: "Bebidas", nombre: "Agua de Coco", precio: 25, porHora: false, editableEnCaja: false },
-      { id: "beb-electrolit", categoria: "Bebidas", nombre: "Electrolit", precio: 30, porHora: false, editableEnCaja: false },
-      { id: "beb-gatorade", categoria: "Bebidas", nombre: "Gatorade", precio: 20, porHora: false, editableEnCaja: false },
-      { id: "beb-cafe", categoria: "Bebidas", nombre: "Café Americano", precio: 35, porHora: false, editableEnCaja: true },
+      { id: "beb-agua-1l", categoria: "Bebidas", nombre: "Agua 1L", precio: 20, porHora: false },
+      { id: "beb-agua-min", categoria: "Bebidas", nombre: "Agua Mineral 600 ml", precio: 25, porHora: false },
+      { id: "beb-jumex", categoria: "Bebidas", nombre: "Jugo Jumex 125 ml", precio: 10, porHora: false },
+      { id: "beb-coco", categoria: "Bebidas", nombre: "Agua de Coco", precio: 25, porHora: false },
+      { id: "beb-electrolit", categoria: "Bebidas", nombre: "Electrolit", precio: 30, porHora: false },
+      { id: "beb-gatorade", categoria: "Bebidas", nombre: "Gatorade", precio: 20, porHora: false },
+      { id: "beb-cafe", categoria: "Bebidas", nombre: "Café Americano", precio: 30, porHora: false },
 
-      // Snacks (Alimentos)
-      { id: "snk-higo", categoria: "Snacks", nombre: "Barra de Higo", precio: 15, porHora: false, editableEnCaja: false },
-      { id: "snk-amaranto", categoria: "Snacks", nombre: "Snack Amaranto", precio: 10, porHora: false, editableEnCaja: false },
-      { id: "snk-galletas", categoria: "Snacks", nombre: "Galletas Masa Madre", precio: 25, porHora: false, editableEnCaja: false },
+      // Snacks
+      { id: "snk-higo", categoria: "Snacks", nombre: "Barra de Higo", precio: 15, porHora: false },
+      { id: "snk-amaranto", categoria: "Snacks", nombre: "Snack Amaranto", precio: 10, porHora: false },
+      { id: "snk-galletas", categoria: "Snacks", nombre: "Galletas Masa Madre", precio: 25, porHora: false },
 
       // Uniformes kids
-      { id: "uni-kit", categoria: "Uniformes kids", nombre: "Kit Comp", precio: 1250, porHora: false, editableEnCaja: false },
-      { id: "uni-zapatillas", categoria: "Uniformes kids", nombre: "Zapatillas", precio: 480, porHora: false, editableEnCaja: false },
-      { id: "uni-leotardo", categoria: "Uniformes kids", nombre: "Leotardo", precio: 750, porHora: false, editableEnCaja: false },
+      { id: "uni-kit", categoria: "Uniformes kids", nombre: "Kit Comp", precio: 1250, porHora: false },
+      { id: "uni-zapatillas", categoria: "Uniformes kids", nombre: "Zapatillas Kids", precio: 480, porHora: false },
+      { id: "uni-leotardo", categoria: "Uniformes kids", nombre: "Leotardo Kids", precio: 750, porHora: false },
 
       // Retail
-      { id: "ret-zap-adulto", categoria: "Retail", nombre: "Zapatillas Adulto", precio: 600, porHora: false, editableEnCaja: false },
-      { id: "ret-gorras", categoria: "Retail", nombre: "Gorras", precio: 200, porHora: false, editableEnCaja: false },
-      { id: "ret-hoodies", categoria: "Retail", nombre: "Hoodies", precio: 700, porHora: false, editableEnCaja: false },
-      { id: "ret-tote", categoria: "Retail", nombre: "Tote Bag", precio: 200, porHora: false, editableEnCaja: false },
-      { id: "ret-leotardo", categoria: "Retail", nombre: "Leotardo", precio: 650, porHora: false, editableEnCaja: false },
-      { id: "ret-leo-falda", categoria: "Retail", nombre: "Leotardo + Falda", precio: 850, porHora: false, editableEnCaja: false },
-      { id: "ret-falda", categoria: "Retail", nombre: "Falda", precio: 300, porHora: false, editableEnCaja: false },
-      { id: "ret-playera", categoria: "Retail", nombre: "Playera", precio: 400, porHora: false, editableEnCaja: false },
-      { id: "ret-botas", categoria: "Retail", nombre: "Botas", precio: 400, porHora: false, editableEnCaja: false },
-      { id: "ret-mallas", categoria: "Retail", nombre: "Mallas", precio: 200, porHora: false, editableEnCaja: false },
-      { id: "ret-boletos", categoria: "Retail", nombre: "Boletos", precio: 220, porHora: false, editableEnCaja: false },
-      { id: "ret-termo-gde", categoria: "Retail", nombre: "Termo Grande", precio: 450, porHora: false, editableEnCaja: false },
-      { id: "ret-termo-ch", categoria: "Retail", nombre: "Termo Chico", precio: 350, porHora: false, editableEnCaja: false },
+      { id: "ret-zap-adu", categoria: "Retail", nombre: "Zapatillas Adulto", precio: 600, porHora: false },
+      { id: "ret-gorras", categoria: "Retail", nombre: "Gorras", precio: 200, porHora: false },
+      { id: "ret-hoodies", categoria: "Retail", nombre: "Hoodies", precio: 700, porHora: false },
+      { id: "ret-tote", categoria: "Retail", nombre: "Tote Bag", precio: 200, porHora: false },
+      { id: "ret-leo", categoria: "Retail", nombre: "Leotardo", precio: 650, porHora: false },
+      { id: "ret-leo-falda", categoria: "Retail", nombre: "Leotardo + Falda", precio: 850, porHora: false },
+      { id: "ret-falda", categoria: "Retail", nombre: "Falda", precio: 300, porHora: false },
+      { id: "ret-playera", categoria: "Retail", nombre: "Playera", precio: 400, porHora: false },
+      { id: "ret-botas", categoria: "Retail", nombre: "Botas", precio: 400, porHora: false },
+      { id: "ret-mallas", categoria: "Retail", nombre: "Mallas", precio: 200, porHora: false },
+      { id: "ret-boletos", categoria: "Retail", nombre: "Boletos", precio: 220, porHora: false },
+      { id: "ret-termo-g", categoria: "Retail", nombre: "Termo Grande", precio: 450, porHora: false },
+      { id: "ret-termo-c", categoria: "Retail", nombre: "Termo Chico", precio: 350, porHora: false },
 
       // Renta de Salón
-      { id: "sal-chico", categoria: "Renta de Salón", nombre: "Salón Chico", precio: 500, porHora: true, editableEnCaja: false },
-      { id: "sal-grande", categoria: "Renta de Salón", nombre: "Salón Grande", precio: 1000, porHora: true, editableEnCaja: false },
+      { id: "sal-chico", categoria: "Renta de Salón", nombre: "Salón Chico", precio: 500, porHora: true },
+      { id: "sal-grande", categoria: "Renta de Salón", nombre: "Salón Grande", precio: 1000, porHora: true },
 
       // Navidad
-      { id: "nav-cascanueces", categoria: "Navidad", nombre: "Cascanueces", precio: 490, porHora: false, editableEnCaja: false },
-      { id: "nav-rey-raton", categoria: "Navidad", nombre: "Rey Ratón", precio: 490, porHora: false, editableEnCaja: false },
-      { id: "nav-hadas", categoria: "Navidad", nombre: "Hadas", precio: 490, porHora: false, editableEnCaja: false }
+      { id: "nav-cascanueces", categoria: "Navidad", nombre: "Cascanueces", precio: 490, porHora: false },
+      { id: "nav-rey-raton", categoria: "Navidad", nombre: "Rey Ratón", precio: 490, porHora: false },
+      { id: "nav-hadas", categoria: "Navidad", nombre: "Hadas", precio: 490, porHora: false }
     ];
 
-    let catalogoItems = [];
+    let catalogo = [...catalogoInicial];
     let itemSeleccionado = null;
     let usuarioActual = null;
     let cajaActiva = "Roma Matutino";
@@ -363,27 +362,28 @@
     const aperturaForm = document.getElementById("apertura-form");
     const aperturaMsg = document.getElementById("apertura-msg");
 
+    const adminPreciosPanel = document.getElementById("admin-precios-panel");
+    const adminItemSelect = document.getElementById("admin-item-select");
+    const adminNuevoPrecio = document.getElementById("admin-nuevo-precio");
+    const adminPrecioForm = document.getElementById("admin-precio-form");
+    const adminPrecioMsg = document.getElementById("admin-precio-msg");
+
     const movForm = document.getElementById("movimiento-form");
     const movTipo = document.getElementById("mov-tipo");
     const movCategoria = document.getElementById("mov-categoria");
     const movMetodo = document.getElementById("mov-metodo");
     const movConcepto = document.getElementById("mov-concepto");
     const sugerenciasBox = document.getElementById("sugerencias-box");
-    const campoHoras = document.getElementById("campo-horas");
     const movHoras = document.getElementById("mov-horas");
     const movBase = document.getElementById("mov-base");
     const movDescuento = document.getElementById("mov-descuento");
     const movFinal = document.getElementById("mov-final");
     const movMsg = document.getElementById("mov-msg");
+
     const campoCategoria = document.getElementById("campo-categoria");
     const campoMetodo = document.getElementById("campo-metodo");
+    const campoHoras = document.getElementById("campo-horas");
     const campoDescuento = document.getElementById("campo-descuento");
-
-    const adminPreciosPanel = document.getElementById("admin-precios-panel");
-    const adminPrecioForm = document.getElementById("admin-precio-form");
-    const adminItemSelect = document.getElementById("admin-item-select");
-    const adminNuevoPrecio = document.getElementById("admin-nuevo-precio");
-    const adminPrecioMsg = document.getElementById("admin-precio-msg");
 
     const formatoMXN = (num) =>
       new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" }).format(Number(num) || 0);
@@ -404,41 +404,86 @@
       return `${y}-${m}-${d}`;
     }
 
-    async function cargarCatalogoDesdeFirestore() {
+    async function cargarCatalogoFirestore() {
       const snap = await getDocs(collection(db, "catalogo"));
       if (snap.empty) {
+        // Si es la primera vez, guardamos el catálogo inicial en Firestore
         for (const item of catalogoInicial) {
           await setDoc(doc(db, "catalogo", item.id), item);
         }
-        catalogoItems = [...catalogoInicial];
+        catalogo = [...catalogoInicial];
       } else {
-        catalogoItems = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        const cargados = [];
+        snap.forEach((d) => cargados.push({ id: d.id, ...d.data() }));
+        catalogo = cargados;
       }
-      poblarSelectorAdminPrecios();
+      poblarSelectorAdminCatalogo();
     }
 
-    function poblarSelectorAdminPrecios() {
+    function poblarSelectorAdminCatalogo() {
       adminItemSelect.innerHTML = "";
-      const ordenados = [...catalogoItems].sort((a, b) =>
-        a.categoria.localeCompare(b.categoria) || a.nombre.localeCompare(b.nombre)
-      );
-      ordenados.forEach((item) => {
+      catalogo.forEach((item) => {
         const opt = document.createElement("option");
         opt.value = item.id;
-        opt.textContent = `${item.categoria} · ${item.nombre} ($${item.precio}${item.porHora ? "/hr" : ""})`;
+        opt.textContent = `${item.categoria} · ${item.nombre} ($${item.precio})`;
         adminItemSelect.appendChild(opt);
       });
-      if (ordenados.length > 0) {
-        adminNuevoPrecio.value = ordenados[0].precio;
-      }
+      const primero = catalogo[0];
+      if (primero) adminNuevoPrecio.value = primero.precio;
     }
 
-    function calcularPrecioBaseItem(item) {
+    adminItemSelect.addEventListener("change", () => {
+      const found = catalogo.find((i) => i.id === adminItemSelect.value);
+      if (found) adminNuevoPrecio.value = found.precio;
+    });
+
+    adminPrecioForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!usuarioActual || usuarioActual.rol !== "admin") return;
+
+      const id = adminItemSelect.value;
+      const nuevoPrecio = Math.max(0, Number(adminNuevoPrecio.value) || 0);
+      const item = catalogo.find((i) => i.id === id);
       if (!item) return;
+
+      await setDoc(doc(db, "catalogo", id), { ...item, precio: nuevoPrecio });
+      item.precio = nuevoPrecio;
+      poblarSelectorAdminCatalogo();
+      adminItemSelect.value = id;
+
+      adminPrecioMsg.textContent = `Precio actualizado: ${item.nombre} ahora cuesta $${nuevoPrecio}.`;
+      adminPrecioMsg.classList.remove("hidden");
+    });
+
+    function calcularCostoBasePorItem() {
+      if (!itemSeleccionado) return;
       const horas = Number(movHoras.value) || 1;
-      const base = item.porHora ? Number(item.precio) * horas : Number(item.precio);
-      movBase.value = base.toFixed(2);
-      movBase.readOnly = !(item.editableEnCaja || movTipo.value !== "cobro");
+      const base = itemSeleccionado.porHora ? itemSeleccionado.precio * horas : itemSeleccionado.precio;
+      movBase.value = Number(base).toFixed(2);
+      recalcularMontoFinal();
+    }
+
+    function recalcularMontoFinal() {
+      const base = Math.max(0, Number(movBase.value) || 0);
+      const desc = movTipo.value === "cobro" ? Math.max(0, Number(movDescuento.value) || 0) : 0;
+      movFinal.value = Math.max(0, base - desc).toFixed(2);
+    }
+
+    function actualizarVisibilidadCampos() {
+      const esCobro = movTipo.value === "cobro";
+      campoCategoria.classList.toggle("hidden", !esCobro);
+      campoMetodo.classList.toggle("hidden", !esCobro);
+      campoDescuento.classList.toggle("hidden", !esCobro);
+
+      const esSalon = esCobro && movCategoria.value === "Renta de Salón";
+      campoHoras.classList.toggle("hidden", !esSalon);
+
+      if (!esCobro) {
+        movMetodo.value = "efectivo";
+        movDescuento.value = 0;
+        itemSeleccionado = null;
+        sugerenciasBox.classList.add("hidden");
+      }
       recalcularMontoFinal();
     }
 
@@ -447,64 +492,37 @@
         sugerenciasBox.classList.add("hidden");
         return;
       }
+
       const cat = movCategoria.value;
       const consulta = normalizarTexto(movConcepto.value);
 
-      const coincidencias = catalogoItems.filter((item) => {
-        if (item.categoria !== cat) return false;
-        if (!consulta) return true;
-        return normalizarTexto(item.nombre).includes(consulta);
+      const filtrados = catalogo.filter((item) => {
+        if (cat === "Otros") return true;
+        return item.categoria === cat && (!consulta || normalizarTexto(item.nombre).includes(consulta));
       });
 
-      sugerenciasBox.innerHTML = "";
-      if (coincidencias.length === 0) {
+      if (filtrados.length === 0) {
         sugerenciasBox.classList.add("hidden");
         return;
       }
 
-      coincidencias.slice(0, 8).forEach((item) => {
+      sugerenciasBox.innerHTML = "";
+      filtrados.slice(0, 8).forEach((item) => {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "w-full text-left px-3 py-2 text-xs hover:bg-slate-50 flex justify-between items-center";
-        btn.innerHTML = `
-          <span class="font-medium text-slate-800">${item.nombre}</span>
-          <span class="text-slate-500 font-semibold">$${Number(item.precio).toLocaleString("es-MX")}${item.porHora ? "/hr" : ""}</span>
-        `;
+        btn.className = "w-full text-left px-3 py-2 text-sm hover:bg-slate-50 flex justify-between items-center";
+        const etiquetaPrecio = item.porHora ? `$${item.precio}/hr` : `$${item.precio}`;
+        btn.innerHTML = `<span class="font-medium text-slate-800">${item.nombre}</span><span class="text-xs text-slate-500">${etiquetaPrecio}</span>`;
         btn.addEventListener("click", () => {
           itemSeleccionado = item;
           movConcepto.value = item.nombre;
-          campoHoras.classList.toggle("hidden", !item.porHora);
-          calcularPrecioBaseItem(item);
           sugerenciasBox.classList.add("hidden");
+          calcularCostoBasePorItem();
         });
         sugerenciasBox.appendChild(btn);
       });
 
       sugerenciasBox.classList.remove("hidden");
-    }
-
-    function recalcularMontoFinal() {
-      const base = Math.max(0, Number(movBase.value) || 0);
-      const desc = movTipo.value === "cobro" ? Math.max(0, Number(movDescuento.value) || 0) : 0;
-      const finalMonto = Math.max(0, base - desc);
-      movFinal.value = finalMonto.toFixed(2);
-    }
-
-    function actualizarCamposPorTipo() {
-      const esCobro = movTipo.value === "cobro";
-      campoCategoria.classList.toggle("hidden", !esCobro);
-      campoDescuento.classList.toggle("hidden", !esCobro);
-      campoMetodo.classList.toggle("hidden", !esCobro);
-      if (!esCobro) {
-        movMetodo.value = "efectivo";
-        movDescuento.value = 0;
-        movBase.readOnly = false;
-        campoHoras.classList.add("hidden");
-        sugerenciasBox.classList.add("hidden");
-      } else {
-        campoHoras.classList.toggle("hidden", !(itemSeleccionado && itemSeleccionado.porHora));
-      }
-      recalcularMontoFinal();
     }
 
     async function cargarSaldoCaja(nombreCaja) {
@@ -534,70 +552,33 @@
       });
 
       saldoEfectivoActual = efectivo;
-      const totalGeneral = efectivo + tarjeta;
-
-      document.getElementById("saldo-total").textContent = formatoMXN(totalGeneral);
+      document.getElementById("saldo-total").textContent = formatoMXN(efectivo + tarjeta);
       document.getElementById("saldo-efectivo").textContent = formatoMXN(efectivo);
       document.getElementById("saldo-tarjeta").textContent = formatoMXN(tarjeta);
       document.getElementById("saldo-previo-texto").textContent = formatoMXN(efectivo);
     }
 
-    actualizarCamposPorTipo();
+    actualizarVisibilidadCampos();
 
-    movTipo.addEventListener("change", actualizarCamposPorTipo);
-
+    movTipo.addEventListener("change", actualizarVisibilidadCampos);
     movCategoria.addEventListener("change", () => {
       itemSeleccionado = null;
-      movConcepto.value = "";
-      movBase.value = "";
-      movBase.readOnly = false;
-      campoHoras.classList.add("hidden");
-      recalcularMontoFinal();
+      actualizarVisibilidadCampos();
       mostrarSugerencias();
     });
-
     movConcepto.addEventListener("input", () => {
       itemSeleccionado = null;
-      movBase.readOnly = false;
       mostrarSugerencias();
     });
-
     movConcepto.addEventListener("focus", mostrarSugerencias);
+    movHoras.addEventListener("change", calcularCostoBasePorItem);
+    movBase.addEventListener("input", recalcularMontoFinal);
+    movDescuento.addEventListener("input", recalcularMontoFinal);
 
     document.addEventListener("click", (e) => {
       if (!e.target.closest("#mov-concepto") && !e.target.closest("#sugerencias-box")) {
         sugerenciasBox.classList.add("hidden");
       }
-    });
-
-    movHoras.addEventListener("change", () => {
-      if (itemSeleccionado && itemSeleccionado.porHora) {
-        calcularPrecioBaseItem(itemSeleccionado);
-      }
-    });
-
-    movBase.addEventListener("input", recalcularMontoFinal);
-    movDescuento.addEventListener("input", recalcularMontoFinal);
-
-    adminItemSelect.addEventListener("change", () => {
-      const encontrado = catalogoItems.find((i) => i.id === adminItemSelect.value);
-      if (encontrado) adminNuevoPrecio.value = encontrado.precio;
-    });
-
-    adminPrecioForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!usuarioActual || usuarioActual.rol !== "admin") return;
-
-      const idItem = adminItemSelect.value;
-      const nuevoPrecio = Math.max(0, Number(adminNuevoPrecio.value) || 0);
-
-      await updateDoc(doc(db, "catalogo", idItem), { precio: nuevoPrecio });
-      await cargarCatalogoDesdeFirestore();
-      adminItemSelect.value = idItem;
-      adminNuevoPrecio.value = nuevoPrecio;
-
-      adminPrecioMsg.textContent = "Precio actualizado en el catálogo.";
-      adminPrecioMsg.classList.remove("hidden");
     });
 
     movForm.addEventListener("submit", async (e) => {
@@ -607,11 +588,11 @@
       const tipo = movTipo.value;
       const categoria = tipo === "cobro" ? movCategoria.value : "Operación";
       const concepto = movConcepto.value.trim();
+      const horas = tipo === "cobro" && categoria === "Renta de Salón" ? Number(movHoras.value) || 1 : null;
       const precioBase = Math.max(0, Number(movBase.value) || 0);
       const descuento = tipo === "cobro" ? Math.max(0, Number(movDescuento.value) || 0) : 0;
       const monto = Math.max(0, precioBase - descuento);
       const metodoPago = tipo === "cobro" ? movMetodo.value : "efectivo";
-      const horas = itemSeleccionado && itemSeleccionado.porHora ? Number(movHoras.value) : null;
 
       await addDoc(collection(db, "movimientos"), {
         caja: cajaActiva,
@@ -633,11 +614,9 @@
       movBase.value = "";
       movDescuento.value = 0;
       movHoras.value = "1";
-      campoHoras.classList.add("hidden");
-      movBase.readOnly = false;
       recalcularMontoFinal();
 
-      movMsg.textContent = "Movimiento registrado.";
+      movMsg.textContent = "Movimiento guardado.";
       movMsg.classList.remove("hidden");
 
       await cargarSaldoCaja(cajaActiva);
@@ -650,8 +629,6 @@
         homeView.classList.add("hidden");
         return;
       }
-
-      await cargarCatalogoDesdeFirestore();
 
       const emailKey = user.email.toLowerCase();
       const perfilSnap = await getDoc(doc(db, "usuarios", emailKey));
@@ -671,6 +648,8 @@
         rol === "admin" ? "Administrador (Todas las cajas)" : `Caja: ${caja}`;
       document.getElementById("perfil-detalle").textContent =
         `${user.email} · Rol: ${rol}`;
+
+      await cargarCatalogoFirestore();
 
       if (rol === "admin") {
         adminCajaSelect.classList.remove("hidden");
@@ -716,6 +695,7 @@
         categoria: "Apertura",
         concepto: nota || "Apertura / Saldo inicial",
         metodoPago: "efectivo",
+        horas: null,
         precioBase: monto,
         descuento: 0,
         monto,
