@@ -279,7 +279,7 @@
     const db = getFirestore(app);
 
     const catalogoInicial = [
-      // Membresías + Congelación + Multa
+      // Membresías (incluye 4 Clases y 8 Clases) + Congelación + Multa
       { id: "mem-4", categoria: "Membresías", nombre: "4 Clases", precio: 1190, porHora: false },
       { id: "mem-8", categoria: "Membresías", nombre: "8 Clases", precio: 1790, porHora: false },
       { id: "mem-ilim-mat", categoria: "Membresías", nombre: "Ilimitada Matutino", precio: 2090, porHora: false },
@@ -408,11 +408,27 @@
 
     async function cargarCatalogoFirestore() {
       const snap = await getDocs(collection(db, "catalogo"));
-      if (snap.empty) {
-        for (const item of catalogoInicial) {
+      const existentes = new Map();
+      snap.forEach((d) => existentes.set(d.id, d.data()));
+
+      for (const item of catalogoInicial) {
+        if (!existentes.has(item.id)) {
           await setDoc(doc(db, "catalogo", item.id), item);
+        } else {
+          const actual = existentes.get(item.id);
+          await setDoc(
+            doc(db, "catalogo", item.id),
+            {
+              categoria: item.categoria,
+              nombre: item.nombre,
+              porHora: item.porHora,
+              precio: actual.precio ?? item.precio
+            },
+            { merge: true }
+          );
         }
       }
+
       const actualSnap = await getDocs(collection(db, "catalogo"));
       const cargados = [];
       actualSnap.forEach((d) => cargados.push({ id: d.id, ...d.data() }));
