@@ -34,7 +34,7 @@
   </div>
 
   <!-- PANTALLA PRINCIPAL -->
-  <div id="home-view" class="max-w-4xl mx-auto hidden space-y-6">
+  <div id="home-view" class="max-w-5xl mx-auto hidden space-y-6">
 
     <!-- ENCABEZADO DE SESIÓN -->
     <div class="bg-white p-5 rounded-2xl shadow-sm flex flex-wrap justify-between items-center gap-4">
@@ -57,39 +57,49 @@
       </div>
     </div>
 
-    <!-- RESUMEN DE CAJA Y BOTÓN APERTURA -->
-    <div class="bg-white p-6 rounded-2xl shadow-sm flex flex-wrap justify-between items-center gap-4">
-      <div>
-        <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Caja seleccionada</p>
-        <h3 id="caja-activa-nombre" class="text-lg font-bold text-slate-800">-</h3>
-        <p class="text-sm text-slate-500 mt-1">
-          Saldo actual acumulado: <span id="saldo-actual" class="font-bold text-slate-900 text-base">$0.00</span>
-        </p>
-        <p class="text-xs text-slate-400 mt-0.5">
-          Último saldo registrado: <span id="ultimo-saldo-ref">$0.00</span>
-        </p>
+    <!-- RESUMEN DE SALDOS Y BOTÓN APERTURA -->
+    <div class="bg-white p-6 rounded-2xl shadow-sm space-y-4">
+      <div class="flex flex-wrap justify-between items-center gap-4">
+        <div>
+          <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Caja seleccionada</p>
+          <h3 id="caja-activa-nombre" class="text-lg font-bold text-slate-800">-</h3>
+        </div>
+        <button id="btn-abrir-apertura"
+          class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl text-sm font-semibold">
+          Apertura / Saldo Inicial
+        </button>
       </div>
 
-      <button id="btn-abrir-apertura"
-        class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl text-sm font-semibold">
-        Apertura / Saldo Inicial
-      </button>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+        <div class="bg-slate-50 p-4 rounded-xl border">
+          <p class="text-xs text-slate-500">Total general</p>
+          <p id="saldo-total" class="text-xl font-bold text-slate-900 mt-1">$0.00</p>
+        </div>
+        <div class="bg-emerald-50/60 p-4 rounded-xl border border-emerald-100">
+          <p class="text-xs text-emerald-700">Caja (Efectivo)</p>
+          <p id="saldo-efectivo" class="text-xl font-bold text-emerald-900 mt-1">$0.00</p>
+        </div>
+        <div class="bg-blue-50/60 p-4 rounded-xl border border-blue-100">
+          <p class="text-xs text-blue-700">Terminal (Tarjeta)</p>
+          <p id="saldo-tarjeta" class="text-xl font-bold text-blue-900 mt-1">$0.00</p>
+        </div>
+      </div>
     </div>
 
     <!-- PANEL DE APERTURA / SALDO INICIAL -->
     <div id="apertura-panel" class="hidden bg-white p-6 rounded-2xl shadow-sm border border-emerald-200">
       <div class="flex justify-between items-center mb-4">
-        <h4 class="font-bold text-slate-800">Registrar Apertura / Saldo Inicial</h4>
+        <h4 class="font-bold text-slate-800">Registrar Apertura / Saldo Inicial (Efectivo)</h4>
         <button id="btn-cerrar-apertura" class="text-xs text-slate-400 hover:text-slate-600">Cerrar</button>
       </div>
 
       <div class="mb-4 flex flex-wrap items-center justify-between gap-2 bg-slate-50 p-3 rounded-xl">
         <span class="text-xs text-slate-600">
-          Saldo final previo disponible: <strong id="saldo-previo-texto">$0.00</strong>
+          Saldo en efectivo actual: <strong id="saldo-previo-texto">$0.00</strong>
         </span>
         <button type="button" id="btn-usar-saldo-previo"
           class="text-xs bg-slate-200 hover:bg-slate-300 text-slate-800 px-3 py-1.5 rounded-lg font-medium">
-          Usar saldo final del día anterior
+          Usar saldo en efectivo anterior
         </button>
       </div>
 
@@ -112,9 +122,73 @@
       <p id="apertura-msg" class="text-xs text-emerald-700 mt-2 hidden"></p>
     </div>
 
-    <!-- PRÓXIMOS MÓDULOS -->
+    <!-- REGISTRO DE COBROS, GASTOS Y RETIROS -->
+    <div class="bg-white p-6 rounded-2xl shadow-sm space-y-4">
+      <h4 class="font-bold text-slate-800 text-lg">Registrar movimiento (Cobro / Gasto / Retiro)</h4>
+
+      <form id="movimiento-form" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Tipo de movimiento</label>
+            <select id="mov-tipo" class="w-full p-2.5 border rounded-xl bg-white">
+              <option value="cobro">Cobro</option>
+              <option value="gasto">Gasto</option>
+              <option value="retiro">Retiro</option>
+            </select>
+          </div>
+
+          <div id="campo-catalogo">
+            <label class="block text-xs font-medium text-slate-600 mb-1">Lista base (Paquetes / Membresías / Productos)</label>
+            <select id="mov-catalogo" class="w-full p-2.5 border rounded-xl bg-white"></select>
+          </div>
+
+          <div id="campo-metodo">
+            <label class="block text-xs font-medium text-slate-600 mb-1">Método de pago</label>
+            <select id="mov-metodo" class="w-full p-2.5 border rounded-xl bg-white">
+              <option value="efectivo">Efectivo (Caja)</option>
+              <option value="tarjeta">Tarjeta (Terminal)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Concepto / Detalle</label>
+            <input id="mov-concepto" type="text" required placeholder="Ej. Paquete 8 clases o compra de agua"
+              class="w-full p-2.5 border rounded-xl">
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Precio / Monto base ($)</label>
+            <input id="mov-base" type="number" step="0.01" min="0" required placeholder="0.00"
+              class="w-full p-2.5 border rounded-xl">
+          </div>
+
+          <div id="campo-descuento">
+            <label class="block text-xs font-medium text-slate-600 mb-1">Descuento ($)</label>
+            <input id="mov-descuento" type="number" step="0.01" min="0" value="0"
+              class="w-full p-2.5 border rounded-xl">
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Monto final ($)</label>
+            <input id="mov-final" type="number" step="0.01" min="0" readonly
+              class="w-full p-2.5 border rounded-xl bg-slate-50 font-bold text-slate-900">
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-4 pt-1">
+          <p id="mov-msg" class="text-xs text-emerald-700 hidden"></p>
+          <button type="submit"
+            class="ml-auto bg-slate-900 hover:bg-slate-800 text-white px-6 py-2.5 rounded-xl text-sm font-semibold">
+            Guardar movimiento
+          </button>
+        </div>
+      </form>
+    </div>
+
     <div class="bg-white p-5 rounded-2xl shadow-sm text-xs text-slate-500">
-      Siguiente paso: agregar el menú de <strong>Cobros</strong> (Paquetes, Membresías, Productos con descuento en $ y Efectivo/Tarjeta), <strong>Gastos</strong> y <strong>Retiros</strong>.
+      Siguiente paso (Parte B): agregar <strong>Cierre de caja</strong> (desglose de cobros por efectivo y tarjeta) y <strong>Consulta de otros días</strong>.
     </div>
   </div>
 
@@ -151,9 +225,19 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
+    // Lista base editable de conceptos (Paquetes, Membresías, Productos)
+    const catalogoBase = [
+      { id: "manual", categoria: "General", nombre: "Manual / Otro concepto", precio: 0 },
+      { id: "paq-4", categoria: "Paquete", nombre: "Paquete 4 clases", precio: 900 },
+      { id: "paq-8", categoria: "Paquete", nombre: "Paquete 8 clases", precio: 1600 },
+      { id: "mem-mensual", categoria: "Membresía", nombre: "Membresía mensual", precio: 2200 },
+      { id: "prod-malla", categoria: "Producto", nombre: "Malla / Zapato de práctica", precio: 450 },
+      { id: "prod-agua", categoria: "Producto", nombre: "Bebida / Snack", precio: 35 }
+    ];
+
     let usuarioActual = null;
     let cajaActiva = "Roma Matutino";
-    let ultimoSaldoCalculado = 0;
+    let saldoEfectivoActual = 0;
 
     const loginView = document.getElementById("login-view");
     const homeView = document.getElementById("home-view");
@@ -169,8 +253,60 @@
     const aperturaForm = document.getElementById("apertura-form");
     const aperturaMsg = document.getElementById("apertura-msg");
 
+    const movForm = document.getElementById("movimiento-form");
+    const movTipo = document.getElementById("mov-tipo");
+    const movCatalogo = document.getElementById("mov-catalogo");
+    const movMetodo = document.getElementById("mov-metodo");
+    const movConcepto = document.getElementById("mov-concepto");
+    const movBase = document.getElementById("mov-base");
+    const movDescuento = document.getElementById("mov-descuento");
+    const movFinal = document.getElementById("mov-final");
+    const movMsg = document.getElementById("mov-msg");
+    const campoCatalogo = document.getElementById("campo-catalogo");
+    const campoMetodo = document.getElementById("campo-metodo");
+    const campoDescuento = document.getElementById("campo-descuento");
+
     const formatoMXN = (num) =>
       new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" }).format(Number(num) || 0);
+
+    function fechaHoyISO() {
+      const hoy = new Date();
+      const y = hoy.getFullYear();
+      const m = String(hoy.getMonth() + 1).padStart(2, "0");
+      const d = String(hoy.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function poblarCatalogo() {
+      movCatalogo.innerHTML = "";
+      catalogoBase.forEach((item) => {
+        const opt = document.createElement("option");
+        opt.value = item.id;
+        opt.textContent = item.id === "manual"
+          ? item.nombre
+          : `[${item.categoria}] ${item.nombre} ($${item.precio})`;
+        movCatalogo.appendChild(opt);
+      });
+    }
+
+    function recalcularMontoFinal() {
+      const base = Math.max(0, Number(movBase.value) || 0);
+      const desc = movTipo.value === "cobro" ? Math.max(0, Number(movDescuento.value) || 0) : 0;
+      const finalMonto = Math.max(0, base - desc);
+      movFinal.value = finalMonto.toFixed(2);
+    }
+
+    function actualizarCamposPorTipo() {
+      const esCobro = movTipo.value === "cobro";
+      campoCatalogo.classList.toggle("hidden", !esCobro);
+      campoDescuento.classList.toggle("hidden", !esCobro);
+      campoMetodo.classList.toggle("hidden", !esCobro);
+      if (!esCobro) {
+        movMetodo.value = "efectivo";
+        movDescuento.value = 0;
+      }
+      recalcularMontoFinal();
+    }
 
     async function cargarSaldoCaja(nombreCaja) {
       cajaActiva = nombreCaja;
@@ -179,22 +315,89 @@
       const q = query(collection(db, "movimientos"), where("caja", "==", nombreCaja));
       const snap = await getDocs(q);
 
-      let saldo = 0;
+      let efectivo = 0;
+      let tarjeta = 0;
+
       snap.forEach((docSnap) => {
         const m = docSnap.data();
         const monto = Number(m.monto) || 0;
-        if (m.tipo === "apertura" || m.tipo === "cobro") {
-          saldo += monto;
+        const metodo = m.metodoPago || "efectivo";
+
+        if (m.tipo === "apertura") {
+          efectivo += monto;
+        } else if (m.tipo === "cobro") {
+          if (metodo === "tarjeta") tarjeta += monto;
+          else efectivo += monto;
         } else if (m.tipo === "gasto" || m.tipo === "retiro") {
-          saldo -= monto;
+          if (metodo === "tarjeta") tarjeta -= monto;
+          else efectivo -= monto;
         }
       });
 
-      ultimoSaldoCalculado = saldo;
-      document.getElementById("saldo-actual").textContent = formatoMXN(saldo);
-      document.getElementById("ultimo-saldo-ref").textContent = formatoMXN(saldo);
-      document.getElementById("saldo-previo-texto").textContent = formatoMXN(saldo);
+      saldoEfectivoActual = efectivo;
+      const totalGeneral = efectivo + tarjeta;
+
+      document.getElementById("saldo-total").textContent = formatoMXN(totalGeneral);
+      document.getElementById("saldo-efectivo").textContent = formatoMXN(efectivo);
+      document.getElementById("saldo-tarjeta").textContent = formatoMXN(tarjeta);
+      document.getElementById("saldo-previo-texto").textContent = formatoMXN(efectivo);
     }
+
+    poblarCatalogo();
+    actualizarCamposPorTipo();
+
+    movTipo.addEventListener("change", actualizarCamposPorTipo);
+
+    movCatalogo.addEventListener("change", () => {
+      const elegido = catalogoBase.find((i) => i.id === movCatalogo.value);
+      if (elegido && elegido.id !== "manual") {
+        movConcepto.value = elegido.nombre;
+        movBase.value = elegido.precio;
+      }
+      recalcularMontoFinal();
+    });
+
+    movBase.addEventListener("input", recalcularMontoFinal);
+    movDescuento.addEventListener("input", recalcularMontoFinal);
+
+    movForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!usuarioActual) return;
+
+      const tipo = movTipo.value;
+      const itemCatalogo = catalogoBase.find((i) => i.id === movCatalogo.value) || catalogoBase[0];
+      const categoria = tipo === "cobro" ? itemCatalogo.categoria : "Operación";
+      const concepto = movConcepto.value.trim();
+      const precioBase = Math.max(0, Number(movBase.value) || 0);
+      const descuento = tipo === "cobro" ? Math.max(0, Number(movDescuento.value) || 0) : 0;
+      const monto = Math.max(0, precioBase - descuento);
+      const metodoPago = tipo === "cobro" ? movMetodo.value : "efectivo";
+
+      await addDoc(collection(db, "movimientos"), {
+        caja: cajaActiva,
+        tipo,
+        categoria,
+        concepto,
+        metodoPago,
+        precioBase,
+        descuento,
+        monto,
+        fecha: fechaHoyISO(),
+        usuario: usuarioActual.email,
+        creadoEn: serverTimestamp()
+      });
+
+      movConcepto.value = "";
+      movBase.value = "";
+      movDescuento.value = 0;
+      movCatalogo.value = "manual";
+      recalcularMontoFinal();
+
+      movMsg.textContent = "Movimiento registrado.";
+      movMsg.classList.remove("hidden");
+
+      await cargarSaldoCaja(cajaActiva);
+    });
 
     onAuthStateChanged(auth, async (user) => {
       if (!user) {
@@ -249,7 +452,7 @@
     });
 
     btnUsarSaldoPrevio.addEventListener("click", () => {
-      document.getElementById("apertura-monto").value = ultimoSaldoCalculado.toFixed(2);
+      document.getElementById("apertura-monto").value = saldoEfectivoActual.toFixed(2);
     });
 
     aperturaForm.addEventListener("submit", async (e) => {
@@ -262,8 +465,13 @@
       await addDoc(collection(db, "movimientos"), {
         caja: cajaActiva,
         tipo: "apertura",
+        categoria: "Apertura",
+        concepto: nota || "Apertura / Saldo inicial",
+        metodoPago: "efectivo",
+        precioBase: monto,
+        descuento: 0,
         monto,
-        nota,
+        fecha: fechaHoyISO(),
         usuario: usuarioActual.email,
         creadoEn: serverTimestamp()
       });
@@ -290,6 +498,10 @@
       }
     });
 
+    logoutBtn.addEventListener("click", () => signOut(auth));
+  </script>
+</body>
+</html>
     logoutBtn.addEventListener("click", () => signOut(auth));
   </script>
 </body>
