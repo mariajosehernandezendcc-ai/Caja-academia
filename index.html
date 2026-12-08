@@ -98,4 +98,635 @@
           Saldo en efectivo actual: <strong id="saldo-previo-texto">$0.00</strong>
         </span>
         <button type="button" id="btn-usar-saldo-previo"
-          class="text-xs bg-slate
+          class="text-xs bg-slate-200 hover:bg-slate-300 text-slate-800 px-3 py-1.5 rounded-lg font-medium">
+          Usar saldo en efectivo anterior
+        </button>
+      </div>
+
+      <form id="apertura-form" class="flex flex-wrap gap-3 items-end">
+        <div class="flex-1 min-w-[180px]">
+          <label class="block text-xs font-medium text-slate-600 mb-1">Monto inicial ($)</label>
+          <input id="apertura-monto" type="number" step="0.01" min="0" required placeholder="0.00"
+            class="w-full p-2.5 border rounded-xl">
+        </div>
+        <div class="flex-[2] min-w-[200px]">
+          <label class="block text-xs font-medium text-slate-600 mb-1">Nota (opcional)</label>
+          <input id="apertura-nota" type="text" placeholder="Ej. Conteo inicial turno matutino"
+            class="w-full p-2.5 border rounded-xl">
+        </div>
+        <button type="submit"
+          class="bg-slate-900 hover:bg-slate-800 text-white px-5 py-2.5 rounded-xl text-sm font-semibold">
+          Guardar apertura
+        </button>
+      </form>
+      <p id="apertura-msg" class="text-xs text-emerald-700 mt-2 hidden"></p>
+    </div>
+
+    <!-- PANEL ADMIN: EDITAR PRECIOS DEL CATÁLOGO -->
+    <div id="admin-precios-panel" class="hidden bg-white p-6 rounded-2xl shadow-sm border border-amber-200 space-y-4">
+      <div>
+        <h4 class="font-bold text-slate-800">Administrar precios del catálogo</h4>
+        <p class="text-xs text-slate-500">Solo el administrador puede actualizar precios (por ejemplo, al cambiar tarifas de temporada).</p>
+      </div>
+
+      <form id="admin-precio-form" class="flex flex-wrap gap-3 items-end">
+        <div class="flex-[2] min-w-[220px]">
+          <label class="block text-xs font-medium text-slate-600 mb-1">Concepto del catálogo</label>
+          <select id="admin-item-select" class="w-full p-2.5 border rounded-xl bg-white text-sm"></select>
+        </div>
+        <div class="flex-1 min-w-[150px]">
+          <label class="block text-xs font-medium text-slate-600 mb-1">Nuevo precio regular ($)</label>
+          <input id="admin-nuevo-precio" type="number" step="0.01" min="0" required
+            class="w-full p-2.5 border rounded-xl text-sm">
+        </div>
+        <button type="submit"
+          class="bg-amber-600 hover:bg-amber-700 text-white px-5 py-2.5 rounded-xl text-sm font-semibold">
+          Actualizar precio
+        </button>
+      </form>
+      <p id="admin-precio-msg" class="text-xs text-amber-800 hidden"></p>
+    </div>
+
+    <!-- REGISTRO DE COBROS, GASTOS Y RETIROS -->
+    <div class="bg-white p-6 rounded-2xl shadow-sm space-y-4">
+      <h4 class="font-bold text-slate-800 text-lg">Registrar movimiento (Cobro / Gasto / Retiro)</h4>
+
+      <form id="movimiento-form" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Tipo de movimiento</label>
+            <select id="mov-tipo" class="w-full p-2.5 border rounded-xl bg-white">
+              <option value="cobro">Cobro</option>
+              <option value="gasto">Gasto</option>
+              <option value="retiro">Retiro</option>
+            </select>
+          </div>
+
+          <div id="campo-categoria">
+            <label class="block text-xs font-medium text-slate-600 mb-1">Categoría</label>
+            <select id="mov-categoria" class="w-full p-2.5 border rounded-xl bg-white">
+              <option value="Membresías">Membresías</option>
+              <option value="Paquetes">Paquetes</option>
+              <option value="Privadas">Privadas</option>
+              <option value="Bebidas">Bebidas</option>
+              <option value="Snacks">Snacks</option>
+              <option value="Uniformes kids">Uniformes kids</option>
+              <option value="Retail">Retail</option>
+              <option value="Renta de Salón">Renta de Salón</option>
+              <option value="Navidad">Navidad</option>
+              <option value="Otros">Otros</option>
+            </select>
+          </div>
+
+          <div id="campo-metodo">
+            <label class="block text-xs font-medium text-slate-600 mb-1">Método de pago</label>
+            <select id="mov-metodo" class="w-full p-2.5 border rounded-xl bg-white">
+              <option value="efectivo">Efectivo (Caja)</option>
+              <option value="tarjeta">Tarjeta (Terminal)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-start">
+          <div class="sm:col-span-5 relative">
+            <label class="block text-xs font-medium text-slate-600 mb-1">Concepto (escribe o haz clic para ver sugerencias)</label>
+            <input id="mov-concepto" type="text" required autocomplete="off"
+              placeholder="Ej. 4 clases, paquete 5, privada 10, agua..."
+              class="w-full p-2.5 border rounded-xl">
+            <div id="sugerencias-box"
+              class="hidden mt-1 bg-white border border-slate-200 rounded-xl shadow-md divide-y max-h-48 overflow-y-auto">
+            </div>
+          </div>
+
+          <div id="campo-horas" class="sm:col-span-2 hidden">
+            <label class="block text-xs font-medium text-slate-600 mb-1">Horas</label>
+            <select id="mov-horas" class="w-full p-2.5 border rounded-xl bg-white">
+              <option value="1">1 hora</option>
+              <option value="2">2 horas</option>
+              <option value="3">3 horas</option>
+              <option value="4">4 horas</option>
+              <option value="5">5 horas</option>
+              <option value="6">6 horas</option>
+            </select>
+          </div>
+
+          <div id="campo-base" class="sm:col-span-2">
+            <label class="block text-xs font-medium text-slate-600 mb-1">Costo base ($)</label>
+            <input id="mov-base" type="number" step="0.01" min="0" required placeholder="0.00"
+              class="w-full p-2.5 border rounded-xl">
+          </div>
+
+          <div id="campo-descuento" class="sm:col-span-1">
+            <label class="block text-xs font-medium text-slate-600 mb-1">Desc. ($)</label>
+            <input id="mov-descuento" type="number" step="0.01" min="0" value="0"
+              class="w-full p-2.5 border rounded-xl">
+          </div>
+
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-medium text-slate-600 mb-1">Monto final ($)</label>
+            <input id="mov-final" type="number" step="0.01" min="0" readonly
+              class="w-full p-2.5 border rounded-xl bg-slate-50 font-bold text-slate-900">
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-4 pt-1">
+          <p id="mov-msg" class="text-xs text-emerald-700 hidden"></p>
+          <button type="submit"
+            class="ml-auto bg-slate-900 hover:bg-slate-800 text-white px-6 py-2.5 rounded-xl text-sm font-semibold">
+            Guardar movimiento
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl shadow-sm text-xs text-slate-500">
+      Siguiente paso: agregar <strong>Cierre de caja</strong> (desglose de cobros por efectivo y tarjeta) y <strong>Consulta de otros días</strong>.
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      collection,
+      addDoc,
+      query,
+      where,
+      getDocs,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB9XlMrtOzNRr69jWGeQhoVvYKwuN9lScY",
+      authDomain: "caja-academia.firebaseapp.com",
+      projectId: "caja-academia",
+      storageBucket: "caja-academia.firebasestorage.app",
+      messagingSenderId: "187093763838",
+      appId: "1:187093763838:web:303a34612aad23e27a87af"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const catalogoInicial = [
+      // Membresías + Congelación + Multa
+      { id: "mem-4", categoria: "Membresías", nombre: "4 Clases", precio: 1190, porHora: false },
+      { id: "mem-8", categoria: "Membresías", nombre: "8 Clases", precio: 1790, porHora: false },
+      { id: "mem-ilim-mat", categoria: "Membresías", nombre: "Ilimitada Matutino", precio: 2090, porHora: false },
+      { id: "mem-ilim", categoria: "Membresías", nombre: "Ilimitada", precio: 2699, porHora: false },
+      { id: "mem-ilim-dual", categoria: "Membresías", nombre: "Ilimitada Dual", precio: 2799, porHora: false },
+      { id: "mem-congelacion", categoria: "Membresías", nombre: "Congelación de Membresía", precio: 250, porHora: false },
+      { id: "mem-multa", categoria: "Membresías", nombre: "Late Cancel - No show", precio: 100, porHora: false },
+
+      // Paquetes regulares
+      { id: "paq-5", categoria: "Paquetes", nombre: "Paquete 5 Clases", precio: 1475, porHora: false },
+      { id: "paq-10", categoria: "Paquetes", nombre: "Paquete 10 Clases", precio: 2499, porHora: false },
+      { id: "paq-15", categoria: "Paquetes", nombre: "Paquete 15 Clases", precio: 2990, porHora: false },
+
+      // Privadas
+      { id: "priv-1", categoria: "Privadas", nombre: "Privada 1 Clase", precio: 750, porHora: false },
+      { id: "priv-5", categoria: "Privadas", nombre: "Privada 5 Clases", precio: 3550, porHora: false },
+      { id: "priv-10", categoria: "Privadas", nombre: "Privada 10 Clases", precio: 6600, porHora: false },
+      { id: "priv-15", categoria: "Privadas", nombre: "Privada 15 Clases", precio: 9525, porHora: false },
+      { id: "priv-20", categoria: "Privadas", nombre: "Privada 20 Clases", precio: 11990, porHora: false },
+
+      // Bebidas
+      { id: "beb-agua-1l", categoria: "Bebidas", nombre: "Agua 1L", precio: 20, porHora: false },
+      { id: "beb-agua-min", categoria: "Bebidas", nombre: "Agua Mineral 600 ml", precio: 25, porHora: false },
+      { id: "beb-jumex", categoria: "Bebidas", nombre: "Jugo Jumex 125 ml", precio: 10, porHora: false },
+      { id: "beb-coco", categoria: "Bebidas", nombre: "Agua de Coco", precio: 25, porHora: false },
+      { id: "beb-electrolit", categoria: "Bebidas", nombre: "Electrolit", precio: 30, porHora: false },
+      { id: "beb-gatorade", categoria: "Bebidas", nombre: "Gatorade", precio: 20, porHora: false },
+      { id: "beb-cafe", categoria: "Bebidas", nombre: "Café Americano", precio: 30, porHora: false },
+
+      // Snacks
+      { id: "snk-higo", categoria: "Snacks", nombre: "Barra de Higo", precio: 15, porHora: false },
+      { id: "snk-amaranto", categoria: "Snacks", nombre: "Snack Amaranto", precio: 10, porHora: false },
+      { id: "snk-galletas", categoria: "Snacks", nombre: "Galletas Masa Madre", precio: 25, porHora: false },
+
+      // Uniformes kids
+      { id: "uni-kit", categoria: "Uniformes kids", nombre: "Kit Comp", precio: 1250, porHora: false },
+      { id: "uni-zapatillas", categoria: "Uniformes kids", nombre: "Zapatillas Kids", precio: 480, porHora: false },
+      { id: "uni-leotardo", categoria: "Uniformes kids", nombre: "Leotardo Kids", precio: 750, porHora: false },
+
+      // Retail
+      { id: "ret-zap-adu", categoria: "Retail", nombre: "Zapatillas Adulto", precio: 600, porHora: false },
+      { id: "ret-gorras", categoria: "Retail", nombre: "Gorras", precio: 200, porHora: false },
+      { id: "ret-hoodies", categoria: "Retail", nombre: "Hoodies", precio: 700, porHora: false },
+      { id: "ret-tote", categoria: "Retail", nombre: "Tote Bag", precio: 200, porHora: false },
+      { id: "ret-leo", categoria: "Retail", nombre: "Leotardo", precio: 650, porHora: false },
+      { id: "ret-leo-falda", categoria: "Retail", nombre: "Leotardo + Falda", precio: 850, porHora: false },
+      { id: "ret-falda", categoria: "Retail", nombre: "Falda", precio: 300, porHora: false },
+      { id: "ret-playera", categoria: "Retail", nombre: "Playera", precio: 400, porHora: false },
+      { id: "ret-botas", categoria: "Retail", nombre: "Botas", precio: 400, porHora: false },
+      { id: "ret-mallas", categoria: "Retail", nombre: "Mallas", precio: 200, porHora: false },
+      { id: "ret-boletos", categoria: "Retail", nombre: "Boletos", precio: 220, porHora: false },
+      { id: "ret-termo-g", categoria: "Retail", nombre: "Termo Grande", precio: 450, porHora: false },
+      { id: "ret-termo-c", categoria: "Retail", nombre: "Termo Chico", precio: 350, porHora: false },
+
+      // Renta de Salón
+      { id: "sal-chico", categoria: "Renta de Salón", nombre: "Salón Chico", precio: 500, porHora: true },
+      { id: "sal-grande", categoria: "Renta de Salón", nombre: "Salón Grande", precio: 1000, porHora: true },
+
+      // Navidad
+      { id: "nav-cascanueces", categoria: "Navidad", nombre: "Cascanueces", precio: 490, porHora: false },
+      { id: "nav-rey-raton", categoria: "Navidad", nombre: "Rey Ratón", precio: 490, porHora: false },
+      { id: "nav-hadas", categoria: "Navidad", nombre: "Hadas", precio: 490, porHora: false }
+    ];
+
+    let catalogo = [...catalogoInicial];
+    let itemSeleccionado = null;
+    let usuarioActual = null;
+    let cajaActiva = "Roma Matutino";
+    let saldoEfectivoActual = 0;
+
+    const loginView = document.getElementById("login-view");
+    const homeView = document.getElementById("home-view");
+    const loginForm = document.getElementById("login-form");
+    const loginError = document.getElementById("login-error");
+    const logoutBtn = document.getElementById("logout-btn");
+    const adminCajaSelect = document.getElementById("admin-caja-select");
+
+    const aperturaPanel = document.getElementById("apertura-panel");
+    const btnAbrirApertura = document.getElementById("btn-abrir-apertura");
+    const btnCerrarApertura = document.getElementById("btn-cerrar-apertura");
+    const btnUsarSaldoPrevio = document.getElementById("btn-usar-saldo-previo");
+    const aperturaForm = document.getElementById("apertura-form");
+    const aperturaMsg = document.getElementById("apertura-msg");
+
+    const adminPreciosPanel = document.getElementById("admin-precios-panel");
+    const adminItemSelect = document.getElementById("admin-item-select");
+    const adminNuevoPrecio = document.getElementById("admin-nuevo-precio");
+    const adminPrecioForm = document.getElementById("admin-precio-form");
+    const adminPrecioMsg = document.getElementById("admin-precio-msg");
+
+    const movForm = document.getElementById("movimiento-form");
+    const movTipo = document.getElementById("mov-tipo");
+    const movCategoria = document.getElementById("mov-categoria");
+    const movMetodo = document.getElementById("mov-metodo");
+    const movConcepto = document.getElementById("mov-concepto");
+    const sugerenciasBox = document.getElementById("sugerencias-box");
+    const movHoras = document.getElementById("mov-horas");
+    const movBase = document.getElementById("mov-base");
+    const movDescuento = document.getElementById("mov-descuento");
+    const movFinal = document.getElementById("mov-final");
+    const movMsg = document.getElementById("mov-msg");
+
+    const campoCategoria = document.getElementById("campo-categoria");
+    const campoMetodo = document.getElementById("campo-metodo");
+    const campoHoras = document.getElementById("campo-horas");
+    const campoDescuento = document.getElementById("campo-descuento");
+
+    const formatoMXN = (num) =>
+      new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" }).format(Number(num) || 0);
+
+    function normalizarTexto(txt) {
+      return (txt || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .trim();
+    }
+
+    function fechaHoyISO() {
+      const hoy = new Date();
+      const y = hoy.getFullYear();
+      const m = String(hoy.getMonth() + 1).padStart(2, "0");
+      const d = String(hoy.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    async function cargarCatalogoFirestore() {
+      const snap = await getDocs(collection(db, "catalogo"));
+      if (snap.empty) {
+        for (const item of catalogoInicial) {
+          await setDoc(doc(db, "catalogo", item.id), item);
+        }
+      }
+      const actualSnap = await getDocs(collection(db, "catalogo"));
+      const cargados = [];
+      actualSnap.forEach((d) => cargados.push({ id: d.id, ...d.data() }));
+      catalogo = cargados;
+      poblarSelectorAdminCatalogo();
+    }
+
+    function poblarSelectorAdminCatalogo() {
+      adminItemSelect.innerHTML = "";
+      catalogo.forEach((item) => {
+        const opt = document.createElement("option");
+        opt.value = item.id;
+        opt.textContent = `${item.categoria} · ${item.nombre} ($${item.precio})`;
+        adminItemSelect.appendChild(opt);
+      });
+      const primero = catalogo[0];
+      if (primero) adminNuevoPrecio.value = primero.precio;
+    }
+
+    adminItemSelect.addEventListener("change", () => {
+      const found = catalogo.find((i) => i.id === adminItemSelect.value);
+      if (found) adminNuevoPrecio.value = found.precio;
+    });
+
+    adminPrecioForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!usuarioActual || usuarioActual.rol !== "admin") return;
+
+      const id = adminItemSelect.value;
+      const nuevoPrecio = Math.max(0, Number(adminNuevoPrecio.value) || 0);
+      const item = catalogo.find((i) => i.id === id);
+      if (!item) return;
+
+      await setDoc(doc(db, "catalogo", id), { ...item, precio: nuevoPrecio });
+      item.precio = nuevoPrecio;
+      poblarSelectorAdminCatalogo();
+      adminItemSelect.value = id;
+
+      adminPrecioMsg.textContent = `Precio actualizado: ${item.nombre} ahora cuesta $${nuevoPrecio}.`;
+      adminPrecioMsg.classList.remove("hidden");
+    });
+
+    function calcularCostoBasePorItem() {
+      if (!itemSeleccionado) return;
+      const horas = Number(movHoras.value) || 1;
+      const base = itemSeleccionado.porHora ? itemSeleccionado.precio * horas : itemSeleccionado.precio;
+      movBase.value = Number(base).toFixed(2);
+      recalcularMontoFinal();
+    }
+
+    function recalcularMontoFinal() {
+      const base = Math.max(0, Number(movBase.value) || 0);
+      const desc = movTipo.value === "cobro" ? Math.max(0, Number(movDescuento.value) || 0) : 0;
+      movFinal.value = Math.max(0, base - desc).toFixed(2);
+    }
+
+    function actualizarVisibilidadCampos() {
+      const esCobro = movTipo.value === "cobro";
+      campoCategoria.classList.toggle("hidden", !esCobro);
+      campoMetodo.classList.toggle("hidden", !esCobro);
+      campoDescuento.classList.toggle("hidden", !esCobro);
+
+      const esSalon = esCobro && movCategoria.value === "Renta de Salón";
+      campoHoras.classList.toggle("hidden", !esSalon);
+
+      if (!esCobro) {
+        movMetodo.value = "efectivo";
+        movDescuento.value = 0;
+        itemSeleccionado = null;
+        sugerenciasBox.classList.add("hidden");
+      }
+      recalcularMontoFinal();
+    }
+
+    function mostrarSugerencias() {
+      if (movTipo.value !== "cobro") {
+        sugerenciasBox.classList.add("hidden");
+        return;
+      }
+
+      const cat = movCategoria.value;
+      const consulta = normalizarTexto(movConcepto.value);
+
+      const filtrados = catalogo.filter((item) => {
+        if (cat === "Otros") return true;
+        return item.categoria === cat && (!consulta || normalizarTexto(item.nombre).includes(consulta));
+      });
+
+      if (filtrados.length === 0) {
+        sugerenciasBox.classList.add("hidden");
+        return;
+      }
+
+      sugerenciasBox.innerHTML = "";
+      filtrados.slice(0, 10).forEach((item) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "w-full text-left px-3 py-2 text-sm hover:bg-slate-50 flex justify-between items-center";
+        const etiquetaPrecio = item.porHora ? `$${item.precio}/hr` : `$${item.precio}`;
+        btn.innerHTML = `<span class="font-medium text-slate-800">${item.nombre}</span><span class="text-xs text-slate-500">${etiquetaPrecio}</span>`;
+        btn.addEventListener("click", () => {
+          itemSeleccionado = item;
+          movConcepto.value = item.nombre;
+          sugerenciasBox.classList.add("hidden");
+          calcularCostoBasePorItem();
+        });
+        sugerenciasBox.appendChild(btn);
+      });
+
+      sugerenciasBox.classList.remove("hidden");
+    }
+
+    async function cargarSaldoCaja(nombreCaja) {
+      cajaActiva = nombreCaja;
+      document.getElementById("caja-activa-nombre").textContent = nombreCaja;
+
+      const q = query(collection(db, "movimientos"), where("caja", "==", nombreCaja));
+      const snap = await getDocs(q);
+
+      let efectivo = 0;
+      let tarjeta = 0;
+
+      snap.forEach((docSnap) => {
+        const m = docSnap.data();
+        const monto = Number(m.monto) || 0;
+        const metodo = m.metodoPago || "efectivo";
+
+        if (m.tipo === "apertura") {
+          efectivo += monto;
+        } else if (m.tipo === "cobro") {
+          if (metodo === "tarjeta") tarjeta += monto;
+          else efectivo += monto;
+        } else if (m.tipo === "gasto" || m.tipo === "retiro") {
+          if (metodo === "tarjeta") tarjeta -= monto;
+          else efectivo -= monto;
+        }
+      });
+
+      saldoEfectivoActual = efectivo;
+      document.getElementById("saldo-total").textContent = formatoMXN(efectivo + tarjeta);
+      document.getElementById("saldo-efectivo").textContent = formatoMXN(efectivo);
+      document.getElementById("saldo-tarjeta").textContent = formatoMXN(tarjeta);
+      document.getElementById("saldo-previo-texto").textContent = formatoMXN(efectivo);
+    }
+
+    actualizarVisibilidadCampos();
+
+    movTipo.addEventListener("change", actualizarVisibilidadCampos);
+    movCategoria.addEventListener("change", () => {
+      itemSeleccionado = null;
+      actualizarVisibilidadCampos();
+      mostrarSugerencias();
+    });
+    movConcepto.addEventListener("input", () => {
+      itemSeleccionado = null;
+      mostrarSugerencias();
+    });
+    movConcepto.addEventListener("focus", mostrarSugerencias);
+    movHoras.addEventListener("change", calcularCostoBasePorItem);
+    movBase.addEventListener("input", recalcularMontoFinal);
+    movDescuento.addEventListener("input", recalcularMontoFinal);
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest("#mov-concepto") && !e.target.closest("#sugerencias-box")) {
+        sugerenciasBox.classList.add("hidden");
+      }
+    });
+
+    movForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!usuarioActual) return;
+
+      const tipo = movTipo.value;
+      const categoria = tipo === "cobro" ? movCategoria.value : "Operación";
+      const concepto = movConcepto.value.trim();
+      const horas = tipo === "cobro" && categoria === "Renta de Salón" ? Number(movHoras.value) || 1 : null;
+      const precioBase = Math.max(0, Number(movBase.value) || 0);
+      const descuento = tipo === "cobro" ? Math.max(0, Number(movDescuento.value) || 0) : 0;
+      const monto = Math.max(0, precioBase - descuento);
+      const metodoPago = tipo === "cobro" ? movMetodo.value : "efectivo";
+
+      await addDoc(collection(db, "movimientos"), {
+        caja: cajaActiva,
+        tipo,
+        categoria,
+        concepto,
+        horas,
+        metodoPago,
+        precioBase,
+        descuento,
+        monto,
+        fecha: fechaHoyISO(),
+        usuario: usuarioActual.email,
+        creadoEn: serverTimestamp()
+      });
+
+      itemSeleccionado = null;
+      movConcepto.value = "";
+      movBase.value = "";
+      movDescuento.value = 0;
+      movHoras.value = "1";
+      recalcularMontoFinal();
+
+      movMsg.textContent = "Movimiento guardado.";
+      movMsg.classList.remove("hidden");
+
+      await cargarSaldoCaja(cajaActiva);
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        usuarioActual = null;
+        loginView.classList.remove("hidden");
+        homeView.classList.add("hidden");
+        return;
+      }
+
+      const emailKey = user.email.toLowerCase();
+      const perfilSnap = await getDoc(doc(db, "usuarios", emailKey));
+
+      let rol = "cajero";
+      let caja = "Roma Matutino";
+
+      if (perfilSnap.exists()) {
+        const data = perfilSnap.data();
+        rol = data.rol || "cajero";
+        caja = data.caja || "Roma Matutino";
+      }
+
+      usuarioActual = { email: user.email, rol, caja };
+
+      document.getElementById("perfil-titulo").textContent =
+        rol === "admin" ? "Administrador (Todas las cajas)" : `Caja: ${caja}`;
+      document.getElementById("perfil-detalle").textContent =
+        `${user.email} · Rol: ${rol}`;
+
+      await cargarCatalogoFirestore();
+
+      if (rol === "admin") {
+        adminCajaSelect.classList.remove("hidden");
+        adminPreciosPanel.classList.remove("hidden");
+        await cargarSaldoCaja(adminCajaSelect.value);
+      } else {
+        adminCajaSelect.classList.add("hidden");
+        adminPreciosPanel.classList.add("hidden");
+        await cargarSaldoCaja(caja);
+      }
+
+      loginView.classList.add("hidden");
+      homeView.classList.remove("hidden");
+    });
+
+    adminCajaSelect.addEventListener("change", (e) => {
+      cargarSaldoCaja(e.target.value);
+    });
+
+    btnAbrirApertura.addEventListener("click", () => {
+      aperturaMsg.classList.add("hidden");
+      aperturaPanel.classList.remove("hidden");
+    });
+
+    btnCerrarApertura.addEventListener("click", () => {
+      aperturaPanel.classList.add("hidden");
+    });
+
+    btnUsarSaldoPrevio.addEventListener("click", () => {
+      document.getElementById("apertura-monto").value = saldoEfectivoActual.toFixed(2);
+    });
+
+    aperturaForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!usuarioActual) return;
+
+      const monto = Number(document.getElementById("apertura-monto").value);
+      const nota = document.getElementById("apertura-nota").value.trim();
+
+      await addDoc(collection(db, "movimientos"), {
+        caja: cajaActiva,
+        tipo: "apertura",
+        categoria: "Apertura",
+        concepto: nota || "Apertura / Saldo inicial",
+        metodoPago: "efectivo",
+        horas: null,
+        precioBase: monto,
+        descuento: 0,
+        monto,
+        fecha: fechaHoyISO(),
+        usuario: usuarioActual.email,
+        creadoEn: serverTimestamp()
+      });
+
+      document.getElementById("apertura-monto").value = "";
+      document.getElementById("apertura-nota").value = "";
+      aperturaMsg.textContent = "Apertura guardada correctamente.";
+      aperturaMsg.classList.remove("hidden");
+
+      await cargarSaldoCaja(cajaActiva);
+    });
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      loginError.classList.add("hidden");
+      const email = document.getElementById("login-email").value.trim().toLowerCase();
+      const password = document.getElementById("login-password").value;
+
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+      } catch (err) {
+        loginError.textContent = "Correo o contraseña incorrectos.";
+        loginError.classList.remove("hidden");
+      }
+    });
+
+    logoutBtn.addEventListener("click", () => signOut(auth));
+  </script>
+</body>
+</html>
