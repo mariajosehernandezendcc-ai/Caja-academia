@@ -239,8 +239,68 @@
       </form>
     </div>
 
-    <div class="bg-white p-5 rounded-2xl shadow-sm text-xs text-slate-500">
-      Siguiente paso: agregar <strong>Cierre de caja</strong> (desglose de cobros por efectivo y tarjeta) y <strong>Consulta de otros días</strong>.
+    <!-- CIERRE DE CAJA Y CONSULTA POR FECHA -->
+    <div class="bg-white p-6 rounded-2xl shadow-sm space-y-5">
+      <div class="flex flex-wrap justify-between items-center gap-4">
+        <div>
+          <h4 class="font-bold text-slate-800 text-lg">Cierre de caja y consulta por fecha</h4>
+          <p class="text-xs text-slate-500">Consulta el desglose del día actual o de otra fecha. Registrar cierre solo aplica para hoy.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="cierre-fecha" type="date" class="border rounded-xl px-3 py-2 text-sm bg-white">
+          <button type="button" id="btn-consultar-fecha"
+            class="bg-slate-100 hover:bg-slate-200 text-slate-800 px-4 py-2 rounded-xl text-sm font-medium">
+            Consultar
+          </button>
+          <button type="button" id="btn-registrar-cierre"
+            class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-sm font-semibold">
+            Registrar cierre de hoy
+          </button>
+        </div>
+      </div>
+
+      <p id="cierre-msg" class="text-xs text-indigo-700 hidden"></p>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-emerald-50/60 p-3.5 rounded-xl border border-emerald-100">
+          <p class="text-xs text-emerald-700">Cobros Efectivo</p>
+          <p id="cierre-cobros-ef" class="text-lg font-bold text-emerald-900 mt-0.5">$0.00</p>
+        </div>
+        <div class="bg-blue-50/60 p-3.5 rounded-xl border border-blue-100">
+          <p class="text-xs text-blue-700">Cobros Tarjeta</p>
+          <p id="cierre-cobros-tj" class="text-lg font-bold text-blue-900 mt-0.5">$0.00</p>
+        </div>
+        <div class="bg-slate-50 p-3.5 rounded-xl border">
+          <p class="text-xs text-slate-600">Total Cobros</p>
+          <p id="cierre-cobros-total" class="text-lg font-bold text-slate-900 mt-0.5">$0.00</p>
+        </div>
+        <div class="bg-rose-50/60 p-3.5 rounded-xl border border-rose-100">
+          <p class="text-xs text-rose-700">Gastos y Retiros</p>
+          <p id="cierre-salidas" class="text-lg font-bold text-rose-900 mt-0.5">$0.00</p>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto border rounded-xl">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-slate-50 text-xs uppercase text-slate-500 border-b">
+            <tr>
+              <th class="py-2.5 px-3">Tipo</th>
+              <th class="py-2.5 px-3">Categoría</th>
+              <th class="py-2.5 px-3">Concepto</th>
+              <th class="py-2.5 px-3">Método</th>
+              <th class="py-2.5 px-3 text-right">Monto</th>
+            </tr>
+          </thead>
+          <tbody id="cierre-tabla-body" class="divide-y text-slate-700">
+            <tr>
+              <td colspan="5" class="py-4 px-3 text-center text-xs text-slate-400">
+                Selecciona una fecha y haz clic en Consultar.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </div>
 
@@ -349,6 +409,8 @@
     let usuarioActual = null;
     let cajaActiva = "Roma Matutino";
     let saldoEfectivoActual = 0;
+    let saldoTarjetaActual = 0;
+    let ultimoResumenFecha = null;
 
     const loginView = document.getElementById("login-view");
     const homeView = document.getElementById("home-view");
@@ -387,6 +449,12 @@
     const campoHoras = document.getElementById("campo-horas");
     const campoDescuento = document.getElementById("campo-descuento");
 
+    const cierreFechaInput = document.getElementById("cierre-fecha");
+    const btnConsultarFecha = document.getElementById("btn-consultar-fecha");
+    const btnRegistrarCierre = document.getElementById("btn-registrar-cierre");
+    const cierreMsg = document.getElementById("cierre-msg");
+    const cierreTablaBody = document.getElementById("cierre-tabla-body");
+
     const formatoMXN = (num) =>
       new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" }).format(Number(num) || 0);
 
@@ -404,6 +472,15 @@
       const m = String(hoy.getMonth() + 1).padStart(2, "0");
       const d = String(hoy.getDate()).padStart(2, "0");
       return `${y}-${m}-${d}`;
+    }
+
+    cierreFechaInput.value = fechaHoyISO();
+
+    function actualizarBotonRegistrarCierre() {
+      const esHoy = cierreFechaInput.value === fechaHoyISO();
+      btnRegistrarCierre.disabled = !esHoy;
+      btnRegistrarCierre.classList.toggle("opacity-40", !esHoy);
+      btnRegistrarCierre.classList.toggle("cursor-not-allowed", !esHoy);
     }
 
     async function cargarCatalogoFirestore() {
@@ -568,181 +645,53 @@
       });
 
       saldoEfectivoActual = efectivo;
+      saldoTarjetaActual = tarjeta;
       document.getElementById("saldo-total").textContent = formatoMXN(efectivo + tarjeta);
       document.getElementById("saldo-efectivo").textContent = formatoMXN(efectivo);
       document.getElementById("saldo-tarjeta").textContent = formatoMXN(tarjeta);
       document.getElementById("saldo-previo-texto").textContent = formatoMXN(efectivo);
     }
 
-    actualizarVisibilidadCampos();
+    async function consultarDesgloseFecha(fechaISO) {
+      if (!fechaISO) return;
+      cierreMsg.classList.add("hidden");
+      actualizarBotonRegistrarCierre();
 
-    movTipo.addEventListener("change", actualizarVisibilidadCampos);
-    movCategoria.addEventListener("change", () => {
-      itemSeleccionado = null;
-      actualizarVisibilidadCampos();
-      mostrarSugerencias();
-    });
-    movConcepto.addEventListener("input", () => {
-      itemSeleccionado = null;
-      mostrarSugerencias();
-    });
-    movConcepto.addEventListener("focus", mostrarSugerencias);
-    movHoras.addEventListener("change", calcularCostoBasePorItem);
-    movBase.addEventListener("input", recalcularMontoFinal);
-    movDescuento.addEventListener("input", recalcularMontoFinal);
+      const q = query(
+        collection(db, "movimientos"),
+        where("caja", "==", cajaActiva),
+        where("fecha", "==", fechaISO)
+      );
+      const snap = await getDocs(q);
 
-    document.addEventListener("click", (e) => {
-      if (!e.target.closest("#mov-concepto") && !e.target.closest("#sugerencias-box")) {
-        sugerenciasBox.classList.add("hidden");
-      }
-    });
+      let cobrosEf = 0;
+      let cobrosTj = 0;
+      let salidas = 0;
+      const filas = [];
 
-    movForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!usuarioActual) return;
+      snap.forEach((docSnap) => {
+        const m = docSnap.data();
+        const monto = Number(m.monto) || 0;
+        const metodo = m.metodoPago || "efectivo";
 
-      const tipo = movTipo.value;
-      const categoria = tipo === "cobro" ? movCategoria.value : "Operación";
-      const concepto = movConcepto.value.trim();
-      const horas = tipo === "cobro" && categoria === "Renta de Salón" ? Number(movHoras.value) || 1 : null;
-      const precioBase = Math.max(0, Number(movBase.value) || 0);
-      const descuento = tipo === "cobro" ? Math.max(0, Number(movDescuento.value) || 0) : 0;
-      const monto = Math.max(0, precioBase - descuento);
-      const metodoPago = tipo === "cobro" ? movMetodo.value : "efectivo";
+        if (m.tipo === "cobro") {
+          if (metodo === "tarjeta") cobrosTj += monto;
+          else cobrosEf += monto;
+        } else if (m.tipo === "gasto" || m.tipo === "retiro") {
+          salidas += monto;
+        }
 
-      await addDoc(collection(db, "movimientos"), {
-        caja: cajaActiva,
-        tipo,
-        categoria,
-        concepto,
-        horas,
-        metodoPago,
-        precioBase,
-        descuento,
-        monto,
-        fecha: fechaHoyISO(),
-        usuario: usuarioActual.email,
-        creadoEn: serverTimestamp()
+        filas.push(m);
       });
 
-      itemSeleccionado = null;
-      movConcepto.value = "";
-      movBase.value = "";
-      movDescuento.value = 0;
-      movHoras.value = "1";
-      recalcularMontoFinal();
-
-      movMsg.textContent = "Movimiento guardado.";
-      movMsg.classList.remove("hidden");
-
-      await cargarSaldoCaja(cajaActiva);
-    });
-
-    onAuthStateChanged(auth, async (user) => {
-      if (!user) {
-        usuarioActual = null;
-        loginView.classList.remove("hidden");
-        homeView.classList.add("hidden");
-        return;
-      }
-
-      const emailKey = user.email.toLowerCase();
-      const perfilSnap = await getDoc(doc(db, "usuarios", emailKey));
-
-      let rol = "cajero";
-      let caja = "Roma Matutino";
-
-      if (perfilSnap.exists()) {
-        const data = perfilSnap.data();
-        rol = data.rol || "cajero";
-        caja = data.caja || "Roma Matutino";
-      }
-
-      usuarioActual = { email: user.email, rol, caja };
-
-      document.getElementById("perfil-titulo").textContent =
-        rol === "admin" ? "Administrador (Todas las cajas)" : `Caja: ${caja}`;
-      document.getElementById("perfil-detalle").textContent =
-        `${user.email} · Rol: ${rol}`;
-
-      await cargarCatalogoFirestore();
-
-      if (rol === "admin") {
-        adminCajaSelect.classList.remove("hidden");
-        adminPreciosPanel.classList.remove("hidden");
-        await cargarSaldoCaja(adminCajaSelect.value);
-      } else {
-        adminCajaSelect.classList.add("hidden");
-        adminPreciosPanel.classList.add("hidden");
-        await cargarSaldoCaja(caja);
-      }
-
-      loginView.classList.add("hidden");
-      homeView.classList.remove("hidden");
-    });
-
-    adminCajaSelect.addEventListener("change", (e) => {
-      cargarSaldoCaja(e.target.value);
-    });
-
-    btnAbrirApertura.addEventListener("click", () => {
-      aperturaMsg.classList.add("hidden");
-      aperturaPanel.classList.remove("hidden");
-    });
-
-    btnCerrarApertura.addEventListener("click", () => {
-      aperturaPanel.classList.add("hidden");
-    });
-
-    btnUsarSaldoPrevio.addEventListener("click", () => {
-      document.getElementById("apertura-monto").value = saldoEfectivoActual.toFixed(2);
-    });
-
-    aperturaForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!usuarioActual) return;
-
-      const monto = Number(document.getElementById("apertura-monto").value);
-      const nota = document.getElementById("apertura-nota").value.trim();
-
-      await addDoc(collection(db, "movimientos"), {
+      const totalCobros = cobrosEf + cobrosTj;
+      ultimoResumenFecha = {
         caja: cajaActiva,
-        tipo: "apertura",
-        categoria: "Apertura",
-        concepto: nota || "Apertura / Saldo inicial",
-        metodoPago: "efectivo",
-        horas: null,
-        precioBase: monto,
-        descuento: 0,
-        monto,
-        fecha: fechaHoyISO(),
-        usuario: usuarioActual.email,
-        creadoEn: serverTimestamp()
-      });
+        fecha: fechaISO,
+        cobrosEfectivo: cobrosEf,
+        cobrosTarjeta: cobrosTj,
+        totalCobros,
+        gastosRetiros: salidas
+      };
 
-      document.getElementById("apertura-monto").value = "";
-      document.getElementById("apertura-nota").value = "";
-      aperturaMsg.textContent = "Apertura guardada correctamente.";
-      aperturaMsg.classList.remove("hidden");
-
-      await cargarSaldoCaja(cajaActiva);
-    });
-
-    loginForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      loginError.classList.add("hidden");
-      const email = document.getElementById("login-email").value.trim().toLowerCase();
-      const password = document.getElementById("login-password").value;
-
-      try {
-        await signInWithEmailAndPassword(auth, email, password);
-      } catch (err) {
-        loginError.textContent = "Correo o contraseña incorrectos.";
-        loginError.classList.remove("hidden");
-      }
-    });
-
-    logoutBtn.addEventListener("click", () => signOut(auth));
-  </script>
-</body>
-</html>
+      document.getElementById("cierre-cobros-ef").textContent = formatoMXN(cobrosEf);
